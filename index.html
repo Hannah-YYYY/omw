@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="Z1exHFxAFX9rZmsGNZ4ZuN">
+<head data-page-node-id="8aXAl0M5gtu1gsGthmLF0h">
+  <meta charset="UTF-8" data-page-node-id="mLXMkxlLCY4DyXAnmsjcjB" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" data-page-node-id="xWKBtPbcOUYJ0g3R6AMhAb" />
+  <meta name="theme-color" content="#D461B6" data-page-node-id="E2Ix6UsHXrGdSaSa5Vm5au" />
+  <title>OMW · On My Way | 追演场景旅行助手</title>
+  <style>
+/* OMW · On My Way — 高保真交互原型样式 */
+:root {
+  --brand: #D461B6;
+  --brand-deep: #C2559B;
+  --radius: 18px;
+  --shadow: 0 6px 20px rgba(80, 45, 95, .08);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  color: #2b2233;
+  background: radial-gradient(circle at 15% 15%, #FDE7F3 0, transparent 34%),
+              radial-gradient(circle at 85% 80%, #E8E3FF 0, transparent 38%),
+              linear-gradient(135deg, #FBF7FB, #F5F1FA);
+  overflow: hidden;
+}
+
+.stage { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+/* ---------- 手机外壳 ---------- */
+.phone {
+  --bg: #FFF9F0; --bg2: #FFEAD9; --accent: #B06AB3; --accent-soft: #FCE9F2;
+  --berry: #FF8E72; --card: #FFFDFB; --ink: #40304A; --muted: #9C8D9E;
+  --line: #F4E8E5; --hero1: #E986B6; --hero2: #F2A28A; --tab-bg: #FFFCF8;
+  position: relative;
+  width: 390px; height: 844px; max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column;
+  border: 8px solid #2c2434; border-radius: 46px;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 34px 80px rgba(69, 39, 83, .24), inset 0 0 0 2px rgba(255,255,255,.5);
+  transition: background .45s ease;
+}
+.phone[data-mode="concert"] {
+  --bg: #F4F5FB; --bg2: #E9EAF6; --accent: #6C5CE7; --accent-soft: #EDEAFE;
+  --berry: #FF6B81; --card: #FFFFFF; --ink: #26243A; --muted: #8A879F;
+  --line: #EAE9F3; --hero1: #6C5CE7; --hero2: #FF6B81; --tab-bg: #FFFFFF;
+}
+
+/* ---------- 状态栏 ---------- */
+.statusbar {
+  flex: 0 0 30px; position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 22px 0; font-size: 12px; font-weight: 700; color: var(--ink);
+  background: var(--bg); transition: background .45s ease, color .45s ease;
+}
+.sb-notch { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); width: 76px; height: 19px; border-radius: 0 0 13px 13px; background: #2c2434; }
+.sb-icons { display: flex; align-items: center; gap: 5px; }
+.battery { width: 21px; height: 10px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; display: inline-block; }
+.battery::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 4px; border-radius: 0 2px 2px 0; background: currentColor; }
+.battery i { position: absolute; inset: 1.5px; width: 70%; background: currentColor; border-radius: 1px; }
+
+/* ---------- 顶部栏 ---------- */
+.topbar {
+  flex: 0 0 auto; z-index: 4; display: flex; align-items: center; gap: 10px;
+  padding: 6px 15px 10px; background: var(--bg);
+  border-bottom: 1px solid transparent; transition: background .45s ease;
+}
+.brand { display: flex; align-items: baseline; gap: 6px; min-width: 0; border: 0; background: transparent; padding: 0; cursor: pointer; font-family: var(--font); }
+.brand:hover .brand-mark { opacity: .75; }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.brand-mark { font-size: 21px; font-weight: 900; letter-spacing: -.6px; color: var(--brand); }
+.brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.top-back[hidden] { display: none; }
+.top-back {
+  width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--ink); cursor: pointer;
+}
+.mode-switch {
+  margin-left: auto; display: flex; gap: 2px; padding: 3px;
+  background: var(--accent-soft); border-radius: 999px; transition: background .45s ease;
+}
+.mode-btn {
+  border: 0; cursor: pointer; padding: 7px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; font-family: var(--font);
+  color: var(--muted); background: transparent; transition: all .3s ease; white-space: nowrap;
+}
+.mode-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(90, 60, 130, .22); }
+.phone.hide-chrome .mode-switch { display: none; }
+.phone.hide-chrome .tabbar { display: none; }
+.phone.hide-chrome .brand-mark { font-size: 25px; }
+
+/* ---------- 内容区 ---------- */
+.screen {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 8px 15px 96px;
+  background: linear-gradient(165deg, var(--bg) 0%, var(--bg2) 160%);
+  scrollbar-width: none; transition: background .45s ease;
+}
+.screen::-webkit-scrollbar { display: none; }
+.phone.hide-chrome .screen { padding-bottom: 28px; }
+
+/* ---------- 底部 Tab ---------- */
+.tabbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  height: 72px; padding: 7px 8px 14px; display: flex;
+  background: var(--tab-bg); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 20px rgba(80, 45, 95, .05);
+  transition: background .45s ease, border-color .45s ease;
+}
+.tab {
+  flex: 1; border: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--muted); font-size: 10px; font-weight: 600; font-family: var(--font);
+  transition: color .3s ease;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab.active { color: var(--accent); }
+.tab.active span { font-weight: 800; }
+
+/* ---------- 通用组件 ---------- */
+.h1 { font-size: 23px; font-weight: 900; color: var(--ink); margin: 4px 0 4px; letter-spacing: -.4px; }
+.h2 { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 0 10px; }
+.h3 { font-size: 14px; font-weight: 800; color: var(--ink); margin: 0; }
+.sub { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0; }
+.tiny { font-size: 10px; color: var(--muted); }
+.muted { color: var(--muted); }
+.strong { color: var(--ink); font-weight: 800; }
+.center { text-align: center; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wrap { flex-wrap: wrap; }
+.spacer { height: 12px; }
+.section { margin-top: 18px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.link { color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; border: 0; background: none; padding: 0; font-family: var(--font); }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+  transition: background .45s ease, border-color .45s ease;
+}
+.card.tight { padding: 11px 13px; }
+.card.flat { box-shadow: none; }
+
+.hero {
+  border-radius: 24px; padding: 18px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--hero1), var(--hero2));
+  box-shadow: 0 12px 28px rgba(180, 100, 160, .24); margin-bottom: 14px;
+  transition: background .45s ease;
+}
+.hero::after { content: ""; position: absolute; width: 160px; height: 160px; border-radius: 50%; right: -55px; top: -65px; background: rgba(255,255,255,.16); }
+.hero::before { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; right: 55px; bottom: -55px; background: rgba(255,255,255,.12); }
+.hero > * { position: relative; z-index: 1; }
+.hero .h1, .hero .sub { color: #fff; }
+.hero .sub { opacity: .88; }
+.hero-tag { display: inline-block; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+.hero-stat { display: flex; gap: 18px; margin-top: 14px; }
+.hero-stat div { font-size: 11px; opacity: .9; }
+.hero-stat b { display: block; font-size: 18px; color: #fff; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px;
+  border-radius: 999px; font-size: 10px; font-weight: 800;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+}
+.badge.berry { background: #FFE9EA; color: #E05C74; }
+.badge.green { background: #E7F7EE; color: #2D9B67; }
+.badge.gold { background: #FFF3D9; color: #C68A2E; }
+.badge.gray { background: #F2F1F5; color: #8A8695; }
+
+.chip {
+  border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: var(--font); transition: all .25s ease; white-space: nowrap;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(120, 80, 150, .18); }
+.chip.sm { padding: 5px 10px; font-size: 11px; }
+.chip-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+
+.btn {
+  border: 0; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 800;
+  font-family: var(--font); cursor: pointer; width: 100%; transition: transform .15s ease, opacity .2s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--brand), var(--accent)); color: #fff; box-shadow: 0 6px 16px rgba(180, 90, 160, .24); }
+.phone[data-mode="concert"] .btn-primary { background: linear-gradient(135deg, var(--accent), #8B7BFF); }
+.btn-soft { background: var(--accent-soft); color: var(--accent); }
+.btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn-sm { padding: 9px 12px; font-size: 12px; border-radius: 11px; width: auto; }
+.btn-row { display: flex; gap: 9px; }
+.btn-row .btn { flex: 1; }
+
+.input, .select, .textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 12px; padding: 11px 12px; font-size: 13px; font-family: var(--font); outline: none;
+  transition: border-color .2s ease;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+.input::placeholder { color: #B9B2BE; }
+label.field { display: block; margin-bottom: 11px; }
+label.field > span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.checkline { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--muted); line-height: 1.5; cursor: pointer; }
+.checkline input { accent-color: var(--brand); margin-top: 2px; width: 15px; height: 15px; }
+
+.icon-tile {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); flex: 0 0 38px;
+}
+.icon-tile svg { width: 20px; height: 20px; }
+.avatar {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 14px; background: linear-gradient(135deg, #F6A6D2, #A87BE8);
+}
+.avatar.sm { width: 30px; height: 30px; flex-basis: 30px; font-size: 11px; }
+
+/* 通用列表项 */
+.list-item { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.list-item:last-child { border-bottom: 0; }
+.grow { flex: 1; min-width: 0; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 打卡卡片 */
+.thumb {
+  width: 62px; height: 62px; flex: 0 0 62px; border-radius: 14px; position: relative; overflow: hidden;
+  display: grid; place-items: center; color: #fff; font-size: 25px;
+}
+.thumb.cafe { background: linear-gradient(135deg, #F3B9C9, #C88CB8); }
+.thumb.food { background: linear-gradient(135deg, #FFB88E, #F0788E); }
+.thumb.street { background: linear-gradient(135deg, #A7C9E8, #7EA7D8); }
+.thumb.shop { background: linear-gradient(135deg, #C7A6E8, #8D7BD1); }
+.thumb::after { content: ""; position: absolute; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.16); right: -12px; bottom: -14px; }
+.pickbox {
+  width: 21px; height: 21px; flex: 0 0 21px; border-radius: 7px; border: 1.5px solid var(--line);
+  display: grid; place-items: center; color: #fff; font-size: 12px; cursor: pointer; background: var(--card);
+}
+.pickbox.on { background: var(--accent); border-color: var(--accent); }
+
+/* 静态模拟地图 */
+.map {
+  position: relative; border-radius: 16px; overflow: hidden; background: #F3F1F8;
+  border: 1px solid var(--line);
+}
+.phone[data-mode="concert"] .map { background: #EFF0F8; }
+.map svg { width: 100%; display: block; }
+.map-label { position: absolute; font-size: 9px; font-weight: 700; color: #8C86A0; background: rgba(255,255,255,.8); padding: 2px 5px; border-radius: 5px; }
+.map-legend { position: absolute; left: 9px; bottom: 9px; background: rgba(255,255,255,.92); border-radius: 9px; padding: 5px 8px; font-size: 9px; color: #6E6780; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+/* 进度条 */
+.progress { height: 6px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+.progress i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--brand)); transition: width .5s ease; }
+.steps { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.step { text-align: center; font-size: 9px; color: var(--muted); flex: 1; }
+.step i { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--line); margin: 0 auto 5px; }
+.step.done i { background: var(--accent); }
+.step.done { color: var(--accent); font-weight: 800; }
+
+/* 认证项 */
+.verify-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.verify-item:last-child { border-bottom: 0; }
+.verify-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #E7F7EE; color: #2D9B67; font-size: 12px; font-weight: 900; flex: 0 0 24px; }
+.verify-dot.pending { background: #FFF2E2; color: #DE9A3A; }
+
+/* 聊天气泡 */
+.chat-wrap { display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 80%; padding: 9px 12px; border-radius: 15px; font-size: 12px; line-height: 1.55; }
+.bubble.them { background: var(--card); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.bubble.me { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.bubble .time { display: block; font-size: 9px; opacity: .6; margin-top: 3px; }
+.chat-input-bar { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+.chat-input-bar .input { flex: 1; }
+
+/* 底部吸底操作条 */
+.dock {
+  position: sticky; bottom: -8px; z-index: 3; margin: 14px -15px -8px; padding: 11px 15px 16px;
+  background: var(--card); border-top: 1px solid var(--line);
+  box-shadow: 0 -5px 18px rgba(80, 45, 95, .06); transition: background .45s ease;
+}
+
+/* ---------- 弹层 / Toast ---------- */
+.modal-root { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.mask { position: absolute; inset: 0; background: rgba(38, 27, 48, .46); display: flex; align-items: flex-end; pointer-events: auto; animation: fade .2s ease; }
+.sheet {
+  width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 20px 18px 26px;
+  animation: rise .26s ease; max-height: 82%; overflow-y: auto; color: var(--ink);
+}
+.sheet.center-sheet { align-self: center; margin: 0 18px; border-radius: 22px; padding: 20px; animation: pop .22s ease; }
+.sheet h3 { margin: 0 0 8px; font-size: 17px; }
+.sheet p { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
+.grabber { width: 36px; height: 4px; border-radius: 4px; background: #DDD7E2; margin: 0 auto 14px; }
+.toast {
+  position: absolute; left: 50%; bottom: 92px; transform: translate(-50%, 12px); z-index: 30;
+  background: rgba(38, 27, 48, .9); color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; pointer-events: none; opacity: 0; transition: all .28s ease; white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rise { from { transform: translateY(40px); opacity: .4 } to { transform: translateY(0); opacity: 1 } }
+@keyframes pop { from { transform: scale(.92); opacity: .4 } to { transform: scale(1); opacity: 1 } }
+@keyframes pulse { 0%,100% { opacity: .35; transform: scale(1) } 50% { opacity: .9; transform: scale(1.5) } }
+.pulse-dot { transform-origin: center; animation: pulse 1.6s ease-in-out infinite; }
+.shimmer { background: linear-gradient(100deg, #F6D7EA, #E5DCFF, #F6D7EA); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0 } }
+
+/* ---------- 响应式：手机全屏 ---------- */
+@media (max-width: 520px) {
+  body { overflow: auto; }
+  .stage { padding: 0; min-height: 100dvh; }
+  .phone {
+    width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0;
+    box-shadow: none;
+  }
+  .sb-notch { display: none; }
+  .screen { padding-bottom: 90px; }
+}
+
+</style>
+</head>
+<body data-page-node-id="4k9GqHfKSlxSIhEvqGC85x">
+  <div class="stage" data-page-node-id="VbZXzQAimotPNFGXGr24vP">
+    <div class="phone" id="phone" data-mode="roam" data-page-node-id="GH65fVSA6LSxYMDHFMTJQr">
+      <!-- 模拟状态栏 -->
+      <div class="statusbar" data-page-node-id="BPz9CcE1rJlUtybZ8NfdaJ">
+        <span class="sb-time" id="sb-time" data-page-node-id="WKPS3QnRWI2D6o7Q0onygW">09:41</span>
+        <span class="sb-notch" data-page-node-id="HGoYbtkNXmCtuqDhoDMKZH"></span>
+        <span class="sb-icons" data-page-node-id="GxnXMq9LQhfiq7Mqb66q25">
+          <svg viewBox="0 0 18 12" width="16" height="11" aria-hidden="true" data-page-node-id="stDqatY6AsfUCoIIl8TxHP"><path d="M1 9h2v2H1zm4-3h2v5H5zm4-3h2v8H9zm4-3h2v11h-2z" fill="currentColor" data-page-node-id="okEzY0ry6dGuFx2VuzzrYS"/></svg>
+          <svg viewBox="0 0 16 12" width="15" height="11" aria-hidden="true" data-page-node-id="TLUJUqaY61dJw2gl0lsOIm"><path d="M8 10.5 1 4a10 10 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" data-page-node-id="IckB7AF2BfpvkPNwkhfE1E"/><circle cx="8" cy="9" r="1.2" fill="currentColor" data-page-node-id="NqPgIKwCSj2kkw1DE9d2kR"/></svg>
+          <span class="battery" data-page-node-id="DF8N0a1jUG4Lfw9RvG4mzN"><i data-page-node-id="EoqCknvouBRRpFn6gC38kA"></i></span>
+        </span>
+      </div>
+
+      <!-- 顶部栏：品牌 / 返回 / 双模式切换 -->
+      <header class="topbar" id="topbar" data-page-node-id="GGY7qmbhUuFY8AY67duzGi">
+        <button class="top-back" id="back-btn" aria-label="返回上一页" hidden data-page-node-id="13vgqUfs6cpIax2PJSUbyL">
+          <svg viewBox="0 0 24 24" width="21" height="21" data-page-node-id="wKfauKiNFqCybUnrzcEvWB"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="vS3YgPtt1RNy9TeRDdOVK1"/></svg>
+        </button>
+        <button class="brand" id="brand" type="button" title="重新体验登录与偏好设置" data-page-node-id="AullqZzaBhdki1txQn53Im">
+          <span class="brand-mark" data-page-node-id="18cjd0BUX1DuvTNICwRw9L">OMW</span>
+          <span class="brand-sub" data-page-node-id="su1nwffFKRALacnxlijKNE">On My Way</span>
+        </button>
+        <div class="mode-switch" id="mode-switch" role="tablist" aria-label="场景模式切换" data-page-node-id="DBgg5FRJ5884OimGBxRpD4">
+          <button class="mode-btn" data-mode="concert" role="tab" data-page-node-id="JCm4Aeb09M1KDQITnBGFFw">演出日</button>
+          <button class="mode-btn" data-mode="roam" role="tab" data-page-node-id="TFvkjGcdjaHlGHPL2cnqzf">漫游日</button>
+        </div>
+      </header>
+
+      <!-- 页面内容（hash 路由渲染） -->
+      <main class="screen" id="screen" data-page-node-id="gEC5t4MaG9i4U8mATQ4PlM"></main>
+
+      <!-- 底部 Tab：由 app.js 按当前模式动态渲染 -->
+      <nav class="tabbar" id="tabbar" aria-label="主导航" data-page-node-id="E3WSF1qTN5b5wjFtjHDmFu"></nav>
+
+      <div class="modal-root" id="modal-root" data-page-node-id="RTG0fPH5z1paOeYpsd08w5"></div>
+      <div class="toast" id="toast" data-page-node-id="FlcIIW3j8fEGuSx3kaxWgN"></div>
+    </div>
+  </div>
+  <script>
+/* OMW · On My Way — 高保真交互原型逻辑（纯前端 / mock 数据） */
+(function () {
+  'use strict';
+
+  /* ========== 图标库 ========== */
+  const I = {
+    camera: '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    nav: '<svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" stroke="currentColor" stroke-width="1.8"/></svg>',
+    spark: '<svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.3L21 11l-6.8 2.7L12 20l-2.2-6.3L3 11l6.8-2.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.2 2.8 7.6 7 10 4.2-2.4 7-5.8 7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    car: '<svg viewBox="0 0 24 24"><path d="M4 15.5 6 9h12l2 6.5M4 15.5h16V19H4zm3 0 1 2m9-2-1 2M7 9V6.5h10V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V6H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6v12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 3"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.7l6.2-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    download: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 18v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    phone: '<svg viewBox="0 0 24 24"><path d="M6 3h3l1.5 5-2 1.5c1 2.3 3.2 4.5 5.5 5.5L15 13l5 1.5v3c0 1.7-1.5 3-3.2 3A15 15 0 0 1 3 6.2C3 4.5 4.3 3 6 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    coffee: '<svg viewBox="0 0 24 24"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2.5 2.5 0 0 1 0 5h-2M7 3v2m4-2v2m4-2v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    food: '<svg viewBox="0 0 24 24"><path d="M6 3v8m-2-8v5a2 2 0 0 0 4 0V3M6 11v10M16 3c-2 1-3 4-3 7h6c0-3-1-6-3-7zm0 7v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    street: '<svg viewBox="0 0 24 24"><path d="m12 3 6 9h-3l5 7H4l5-7H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 19v3" stroke="currentColor" stroke-width="1.8"/></svg>',
+    shop: '<svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5-8 10-8 10z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+
+  /* ========== Mock 数据 ========== */
+  const CATS = {
+    cafe: { name: '同款咖啡甜品', icon: 'coffee', short: '咖啡' },
+    food: { name: '同款餐厅', icon: 'food', short: '餐厅' },
+    street: { name: '同款公园&街角', icon: 'street', short: '街角' },
+    shop: { name: '同款买手&潮牌', icon: 'shop', short: '潮牌' }
+  };
+
+  const SPOTS = [
+    { id: 's1', cat: 'cafe', name: 'Jennie 同款·尖沙咀转角咖啡', area: '尖沙咀', idol: 'BLACKPINK', rating: 4.9, reviews: 128, price: 'HK$68', hours: '10:00–20:00', address: '尖沙咀海运大厦 3F', x: 72, y: 68,
+      angle: '靠窗第二排，45° 侧拍，人物放画面右侧', weather: '晴天优先，阴天用暖色滤镜', light: '15:00–16:30 侧逆光最出片', frame: '窗框做前景，右侧留白 1/3',
+      avoid: '周末排队约 30 分钟，建议工作日下午去', comments: [{ u: '小圆', t: '真的同一个角落！下午三点光超温柔' }, { u: 'Momo 的饭', t: '别坐正中间，靠窗那排才对味' }] },
+    { id: 's2', cat: 'food', name: '成员同款·庙街牛腩老店', area: '油麻地', idol: 'SEVENTEEN', rating: 4.8, reviews: 96, price: 'HK$52', hours: '11:00–23:00', address: '油麻地庙街 148 号', x: 155, y: 52,
+      angle: '门口招牌下仰拍，避开人流用 2 倍焦段', weather: '雨天也能拍，霓虹更出片', light: '19:00 后霓虹灯全开', frame: '招牌 + 蒸汽做前景，人物居中',
+      avoid: '只收现金，晚上 8 点后要等位', comments: [{ u: '十七的猫', t: '牛腩真的好吃，老板还会比心' }, { u: '阿栗', t: '凳子很矮，拍照记得蹲低一点' }] },
+    { id: 's3', cat: 'street', name: '王一博同款·维港落日长廊', area: '尖沙咀', idol: '王一博', rating: 4.9, reviews: 214, price: '免费', hours: '全天开放', address: '尖沙咀海滨长廊', x: 238, y: 96,
+      angle: '沿海栏杆低机位，人物侧身看海', weather: '晴朗少云，日落前 40 分钟到位', light: '17:30–18:20 金色时刻', frame: '地平线放在下 1/3，天空留白',
+      avoid: '傍晚风大，发型和裙摆要注意', comments: [{ u: '啵啵', t: '日落那十分钟真的会尖叫' }, { u: '小鹿', t: '从文化中心那边走过来人少' }] },
+    { id: 's4', cat: 'shop', name: 'NewJeans 同款·潮牌买手店', area: '铜锣湾', idol: 'NewJeans', rating: 4.7, reviews: 83, price: 'HK$300+', hours: '12:00–21:00', address: '铜锣湾罗素街 52 号', x: 278, y: 166,
+      angle: '试衣镜前 45°，避开顶灯直射', weather: '室内无影响', light: '14:00–17:00 橱窗自然光', frame: '镜面反射做层次，鞋子特写加分',
+      avoid: '热门码数常断货，可以线上下单', comments: [{ u: 'Hanni 同款腿', t: '二楼死角最好拍，没人抢' }, { u: '橘子汽水', t: '店员会帮忙调光，社恐友好' }] },
+    { id: 's5', cat: 'cafe', name: 'Lisa 爱店·中环手冲小馆', area: '中环', idol: 'BLACKPINK', rating: 4.8, reviews: 156, price: 'HK$88', hours: '09:00–19:00', address: '中环嘉咸街 18 号', x: 198, y: 146,
+      angle: '吧台外侧拍，咖啡师动作当前景', weather: '晴天光影更立体', light: '10:00–11:30 晨光斜射', frame: '杯沿贴近镜头，背景虚化',
+      avoid: '店内座位少，别带大件行李', comments: [{ u: '浅浅', t: '手冲真的惊艳，老板话不多但很nice' }, { u: 'Lisa 的小卡', t: '早去基本包场' }] },
+    { id: 's6', cat: 'food', name: '时代少年团同款·深水埗糖水铺', area: '深水埗', idol: '时代少年团', rating: 4.7, reviews: 141, price: 'HK$38', hours: '13:00–22:30', address: '深水埗福荣街 96 号', x: 96, y: 162,
+      angle: '手持糖水杯贴近镜头，虚化后厨', weather: '雨天氛围感更强', light: '20:00 后暖黄灯', frame: '桌面 45° 俯拍，勺子做引导线',
+      avoid: '排队长，建议避开周末晚上', comments: [{ u: '小马 former', t: '杨枝甘露必点，和视频里一样' }, { u: '团团', t: '店门口绿色招牌很出片' }] },
+    { id: 's7', cat: 'street', name: 'BLACKPINK MV·中环街角', area: '中环', idol: 'BLACKPINK', rating: 4.6, reviews: 187, price: '免费', hours: '全天开放', address: '中环砵典乍街', x: 46, y: 122,
+      angle: '石板路低机位，人物走中线', weather: '阴天更还原 MV 色调', light: '11:00–13:00 顶光偏硬，注意阴影', frame: '楼梯做纵深，人物占画面 1/3',
+      avoid: '游客多，早上 9 点前几乎没人', comments: [{ u: '粉墨女孩', t: '站第三级台阶最像 MV' }, { u: 'Jisoo 光', t: '记得看车，路很窄' }] },
+    { id: 's8', cat: 'shop', name: '张艺兴同款·球鞋集合店', area: '旺角', idol: '张艺兴', rating: 4.8, reviews: 72, price: 'HK$800+', hours: '11:00–22:00', address: '旺角波鞋街 178 号', x: 164, y: 188,
+      angle: '鞋墙前蹲拍，鞋子放画面下 1/2', weather: '室内', light: '店内射灯，关闭闪光灯', frame: '对称构图，鞋墙做背景',
+      avoid: '限量款要抽签，别信黄牛', comments: [{ u: '兴迷', t: '二楼那面鞋墙必拍' }, { u: '小绵羊', t: '店员知道同款是哪双' }] },
+    { id: 's9', cat: 'cafe', name: 'Rosé 同款·铜锣湾奶油下午茶', area: '铜锣湾', idol: 'BLACKPINK', rating: 4.9, reviews: 203, price: 'HK$128', hours: '11:00–21:00', address: '铜锣湾希慎广场 6F', x: 282, y: 52,
+      angle: '甜品上桌第一时间的 45° 俯拍', weather: '室内靠窗位最佳', light: '15:30 侧光，奶油质感最好', frame: '留白 2/3，甜品放右下角',
+      avoid: '套餐要提前一天预约', comments: [{ u: 'Rose 式浪漫', t: '粉色那款和专辑封面一模一样' }, { u: '阿园', t: '窗边位置要早订' }] },
+    { id: 's10', cat: 'food', name: 'Super Junior 同款·港式茶餐厅', area: '旺角', idol: 'SUPER JUNIOR', rating: 4.6, reviews: 119, price: 'HK$62', hours: '07:00–23:00', address: '旺角花园街 25 号', x: 122, y: 112,
+      angle: '卡座内对焦菠萝油，人物虚化', weather: '雨天氛围更好', light: '午后自然光从右侧进', frame: '桌面饮品做前景，90° 俯拍',
+      avoid: '拼桌常见，别占座太久', comments: [{ u: '蓝家妹妹', t: '他们真的来过！照片贴在墙上' }, { u: '阿宝', t: '奶茶比咖啡好喝' }] },
+    { id: 's11', cat: 'street', name: '陈奕迅同款·上环涂鸦墙', area: '上环', idol: '陈奕迅', rating: 4.7, reviews: 92, price: '免费', hours: '全天开放', address: '上环荷李活道', x: 248, y: 158,
+      angle: '墙面平行构图，人物侧脸剪影', weather: '晴天色彩最鲜艳', light: '16:00 后斜光打出纹理', frame: '涂鸦做背景，人物占左 1/3',
+      avoid: '墙前有栏杆，别翻越拍摄', comments: [{ u: 'Eason 的歌迷', t: '从地铁站走 6 分钟就到' }, { u: '小满', t: '傍晚颜色最饱和' }] },
+    { id: 's12', cat: 'shop', name: '蔡依林同款·古着宝藏店', area: '中环', idol: '蔡依林', rating: 4.5, reviews: 64, price: 'HK$200+', hours: '13:00–20:00', address: '中环永吉街 12 号', x: 58, y: 46,
+      angle: '衣架之间侧身，利用镜面', weather: '室内', light: '暖色灯，白平衡调低', frame: '彩色衣架做前景虚化',
+      avoid: '试衣间只有一间，避开高峰', comments: [{ u: 'Jolin 女孩', t: '那件亮片外套就是同款！' }, { u: '小鲸', t: '老板娘会讲每件衣服的故事' }] },
+    { id: 's13', cat: 'cafe', name: 'SEVENTEEN 同款·西九海边咖啡车', area: '西九龙', idol: 'SEVENTEEN', rating: 4.8, reviews: 174, price: 'HK$58', hours: '10:00–19:00', address: '西九文化区艺术公园', x: 118, y: 74,
+      angle: '海边栏杆旁侧身，人物放画面右侧', weather: '晴天海风大，记得压住头发', light: '16:00 后逆光最出片', frame: '咖啡杯做前景，海平面放下 1/3',
+      avoid: '周末下午人流多，工作日去更松弛', comments: [{ u: '十七的猫', t: '成员真的来过这辆车，菜单能点到同款' }, { u: '小粒', t: '海边那排座位最像合影' }] },
+    { id: 's14', cat: 'food', name: 'SEVENTEEN 路演同款·庙街车仔面', area: '油麻地', idol: 'SEVENTEEN', rating: 4.7, reviews: 132, price: 'HK$45', hours: '12:00–23:30', address: '油麻地吴松街 62 号', x: 142, y: 128,
+      angle: '门口横向构图，人物站在招牌下', weather: '雨天霓虹更出片', light: '19:30 后灯牌全开', frame: '碗做前景，蒸汽增加氛围',
+      avoid: '只收现金，晚上要排队', comments: [{ u: 'SVT 小分队', t: '路演那天成员吃的就是这碗' }, { u: '阿栗', t: '加鱼蛋和萝卜才是对的' }] },
+    { id: 's15', cat: 'street', name: 'SEVENTEEN 打歌同款·星光大道手印', area: '尖沙咀', idol: 'SEVENTEEN', rating: 4.9, reviews: 201, price: '免费', hours: '全天开放', address: '尖沙咀星光大道', x: 260, y: 88,
+      angle: '蹲低机位拍手印与海景同框', weather: '晴朗傍晚最佳', light: '17:00–18:00 金色时刻', frame: '手印放下 1/3，留大片天空',
+      avoid: '游客多，早上 9 点前几乎没人', comments: [{ u: '克拉', t: '找到成员手印那一刻真的会尖叫' }, { u: '十七日记', t: '从 K11 走过来五分钟' }] },
+    { id: 's16', cat: 'shop', name: 'SEVENTEEN 同款·旺角应援物小店', area: '旺角', idol: 'SEVENTEEN', rating: 4.8, reviews: 118, price: 'HK$120+', hours: '11:00–22:00', address: '旺角通菜街 88 号', x: 190, y: 188,
+      angle: '应援墙前正面拍，灯牌放胸前', weather: '室内', light: '店内暖灯，关闭闪光灯', frame: '应援色背景铺满画面',
+      avoid: '演唱会前会断货，早点去', comments: [{ u: '克拉岛', t: '老板会帮你配一套应援色' }, { u: '小葵', t: '二楼那面成员照片墙必拍' }] },
+    { id: 's17', cat: 'cafe', name: 'SEVENTEEN 同款·上环手作吐司', area: '上环', idol: 'SEVENTEEN', rating: 4.7, reviews: 145, price: 'HK$72', hours: '09:00–18:30', address: '上环永安街 9 号', x: 74, y: 142,
+      angle: '吐司上桌俯拍，成员小卡放旁边', weather: '室内靠窗位最好', light: '10:00 前晨光最柔', frame: '桌面留白 1/2，小卡做彩蛋',
+      avoid: '现烤要等 15 分钟，可以先去逛附近', comments: [{ u: '十七的早午餐', t: '吐司上桌香味真的会把人治愈' }, { u: 'Mingyu 同款手', t: '店员说成员来过两次' }] },
+    { id: 's18', cat: 'shop', name: '周杰伦同款·中环复古黑胶店', area: '中环', idol: '周杰伦', rating: 4.8, reviews: 167, price: 'HK$150+', hours: '12:00–21:00', address: '中环永利街 8 号', x: 88, y: 104,
+      angle: '唱片墙前侧身，黑胶做前景', weather: '室内不受天气影响', light: '店内暖灯，关闭闪光灯', frame: '唱片架做纵深，人物占右 1/3',
+      avoid: '周末下午人多，工作日上午更从容', comments: [{ u: 'Jay 迷', t: '店里那张专辑封面就是同款背景' }, { u: '小伦', t: '老板会放周杰伦的歌，可以待很久' }] }
+  ];
+
+  const GENRES = ['K-POP', '华语流行', '日韩团体', '欧美流行', '内地偶像'];
+  const IDOLS = ['BLACKPINK', 'SEVENTEEN', 'NewJeans', '张艺兴', '王一博', '时代少年团', '周杰伦', '蔡依林'];
+
+  const CANDIDATES = [
+    { id: 'c1', name: '小鹿快跑', initial: '鹿', color: '#EE9CC2', idol: 'BLACKPINK', time: '22:35', dest: '罗湖口岸', score: 96, tags: ['实名认证', '已绑票根', '紧急联系人'], note: 'A 区同场，想结伴走到口岸，全程走人多的大路', level: '超话 LV8', shows: 12 },
+    { id: 'c2', name: '奶油小方', initial: '方', color: '#A78BE0', idol: 'SEVENTEEN', time: '22:20', dest: '尖沙咀酒店', score: 92, tags: ['实名认证', '已绑票根'], note: '一个人来的，想拼车回酒店，可以分摊车费', level: '超话 LV6', shows: 8 },
+    { id: 'c3', name: '阿桃', initial: '桃', color: '#F1A98B', idol: '王一博', time: '22:50', dest: '落马洲口岸', score: 98, tags: ['实名认证', '已绑票根', '紧急联系人', '行程分享'], note: '同担！散场后一起走，我有充电宝和湿巾', level: '超话 LV9', shows: 21 },
+    { id: 'c4', name: '汽水不加冰', initial: '汽', color: '#7EB8D8', idol: 'NewJeans', time: '23:10', dest: '中环码头', score: 90, tags: ['实名认证', '紧急联系人'], note: '想找同担一起打车，能接受绕路送人', level: '超话 LV5', shows: 5 }
+  ];
+
+  /* ========== 状态 ========== */
+  const STORE_KEY = 'omw-prototype-v1';
+  const defaultState = () => ({
+    mode: 'roam', loggedIn: false, phone: '', prefsDone: false,
+    genres: ['K-POP', '华语流行'], idols: ['BLACKPINK', '时代少年团'],
+    travelPref: '结伴出行', sameFandom: '只看同担',
+    selected: ['s1', 's3'], spotCat: 'cafe', searchTerm: '',
+    verified: false, safetyCard: null, applied: {}, rideTab: 'publish',
+    needs: ['同担优先', '走人多路线'], candidateFilter: '全部',
+    transport: 'walk', checkins: [], messages: [], emergency: '', replay: false
+  });
+  let state = loadState();
+  let route = '';
+  let lastRoute = '';
+  let toastTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+    } catch (e) { return defaultState(); }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 忽略存储限制 */ }
+  }
+  function resetState() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = defaultState();
+  }
+
+  /* ========== 工具 ========== */
+  const $ = (s, root) => (root || document).querySelector(s);
+  const $$ = (s, root) => Array.from((root || document).querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function showModal(html, center) {
+    const root = $('#modal-root');
+    root.innerHTML = '<div class="mask" data-action="close-mask"><div class="sheet' + (center ? ' center-sheet' : '') + '" data-stop="1">' + html + '</div></div>';
+  }
+  function closeModal() { $('#modal-root').innerHTML = ''; }
+
+  function go(name, params) {
+    const q = params ? '?' + Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&') : '';
+    const target = '#/' + name + q;
+    if (location.hash === target) { render(); return; }
+    location.hash = target;
+  }
+  function parseHash() {
+    const raw = location.hash.replace(/^#\/?/, '') || 'login';
+    const [name, query] = raw.split('?');
+    const params = {};
+    if (query) query.split('&').forEach(p => { const [k, v] = p.split('='); params[k] = decodeURIComponent(v || ''); });
+    return { name, params };
+  }
+
+  const TAB_ROUTES = {
+    home: 'home',
+    'spot-search': 'spot-search', 'spot-list': 'spot-search', 'spot-detail': 'spot-search',
+    'route-plan': 'route-plan', 'route-result': 'route-plan',
+    rideshare: 'rideshare', verify: 'rideshare', candidates: 'rideshare', carpool: 'rideshare', chat: 'rideshare',
+    tracking: 'tracking', info: 'info', me: 'me'
+  };
+  // 底部导航随模式变化：漫游日重探索，演出日重散场与安全
+  const TABS = {
+    roam: [
+      { key: 'home', label: '首页', icon: 'home' },
+      { key: 'spot-search', label: '同款打卡', icon: 'search' },
+      { key: 'route-plan', label: '路线规划', icon: 'pin' },
+      { key: 'me', label: '我的', icon: 'user' }
+    ],
+    concert: [
+      { key: 'home', label: '首页', icon: 'home' },
+      { key: 'rideshare', label: '拼车', icon: 'car' },
+      { key: 'tracking', label: '行程', icon: 'nav' },
+      { key: 'info', label: '信息', icon: 'chat' },
+      { key: 'me', label: '我的', icon: 'user' }
+    ]
+  };
+  const ONBOARD = ['login', 'prefs'];
+
+  function renderTabs() {
+    const activeTab = TAB_ROUTES[route];
+    $('#tabbar').innerHTML = TABS[state.mode].map(t =>
+      '<button class="tab' + (activeTab === t.key ? ' active' : '') + '" data-tab="' + t.key + '">' +
+      I[t.icon] + '<span>' + t.label + '</span></button>'
+    ).join('');
+  }
+
+  function render() {
+    const parsed = parseHash();
+    lastRoute = route;
+    route = parsed.name;
+    if (route !== 'login' && state.replay) { state.replay = false; saveState(); }
+    const screen = $('#screen');
+    const keepScroll = lastRoute === route ? screen.scrollTop : 0;
+    const phone = $('#phone');
+    phone.dataset.mode = state.mode;
+    phone.classList.toggle('hide-chrome', ONBOARD.includes(route));
+    $('#back-btn').hidden = route === 'login' || route === 'home';
+
+    $$('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    renderTabs();
+
+    const fn = PAGES[route] || PAGES.home;
+    screen.innerHTML = fn(parsed.params);
+    screen.scrollTop = keepScroll;
+    closeModal();
+    if (route === 'chat') { screen.scrollTop = screen.scrollHeight; }
+  }
+
+  function setMode(m) {
+    if (state.mode === m) return;
+    state.mode = m; saveState();
+    // 若当前页面不属于新模式的功能范围，回到该模式的首页，保证页面与底部 Tab 一致
+    const allowed = TABS[m].map(t => t.key);
+    if (!allowed.includes(TAB_ROUTES[route])) { go('home'); return; }
+    render();
+  }
+
+  /* ========== 复用片段 ========== */
+  function spotCard(s, pickable) {
+    return '<div class="card tight spot-result" data-search="' + esc((s.name + s.idol + s.area + CATS[s.cat].name).toLowerCase()) + '">' +
+      '<div class="row" style="align-items:flex-start">' +
+        '<div class="thumb ' + s.cat + '" style="color:#fff">' + I[CATS[s.cat].icon] + '</div>' +
+        '<div class="grow" data-action="spot-detail" data-id="' + s.id + '" style="cursor:pointer">' +
+          '<div class="row" style="gap:5px;flex-wrap:wrap"><span class="h3 ellipsis" style="max-width:190px">' + esc(s.name) + '</span>' + (isMyFandom(s) ? '<span class="badge berry">为你推荐</span>' : '') + '</div>' +
+          '<div class="tiny" style="margin-top:4px">' + I.pin.replace('<svg', '<svg style="width:11px;height:11px;vertical-align:-2px"') + ' ' + s.area + ' · 同担 ' + esc(s.idol) + '</div>' +
+          '<div class="row" style="margin-top:6px;gap:6px"><span class="badge berry">' + I.star.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"') + ' ' + s.rating + '</span><span class="tiny">' + s.reviews + ' 条粉丝评价</span></div>' +
+        '</div>' +
+        (pickable ? '<div class="pickbox' + (state.selected.includes(s.id) ? ' on' : '') + '" data-action="pick" data-id="' + s.id + '">' + (state.selected.includes(s.id) ? '✓' : '') + '</div>' : '') +
+      '</div>' +
+      '<div class="tiny" style="margin-top:9px;padding-top:8px;border-top:1px solid var(--line)"><span class="badge berry">避坑</span> ' + esc(s.avoid) + '</div>' +
+    '</div>';
+  }
+
+  function isMyFandom(s) { return state.idols.indexOf(s.idol) >= 0; }
+  function recommendedSpots(limit) {
+    const rank = (a, b) => (isMyFandom(b) - isMyFandom(a)) || (b.rating - a.rating) || (b.reviews - a.reviews);
+    const ordered = SPOTS.slice().sort(rank);
+    return limit ? ordered.slice(0, limit) : ordered;
+  }
+
+  // 搜索同款：面向全部打卡点，不受用户偏好限制；有搜索词时按关键词命中，偏好只影响排序
+  function searchResults() {
+    const q = (state.searchTerm || '').trim().toLowerCase();
+    if (!q) return recommendedSpots(8);
+    const rank = (a, b) => (isMyFandom(b) - isMyFandom(a)) || (b.rating - a.rating) || (b.reviews - a.reviews);
+    return SPOTS.filter(s => (s.name + s.idol + s.area + CATS[s.cat].name).toLowerCase().indexOf(q) >= 0).sort(rank);
+  }
+
+  function searchMeta() {
+    const q = (state.searchTerm || '').trim();
+    return {
+      head: q ? '搜索结果' : '为你推荐 · 热门同款',
+      hint: q ? '搜索覆盖全部打卡点，不管有没有选过这位明星' : ('优先展示你选的 ' + esc(state.idols.join(' / ') || '爱豆') + '，其余同款接在后面')
+    };
+  }
+
+  function mapSvg(ids, opts) {
+    opts = opts || {};
+    const pts = ids.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
+    if (!pts.length) return '';
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + ' ' + p.x + ' ' + p.y).join(' ');
+    const roads = '<g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"><path d="M0 55H340M0 125H340M0 190H340M50 0V220M130 0V220M215 0V220M300 0V220"/></g>' +
+      '<g stroke="#E3E0ED" stroke-width="1" fill="none"><path d="M0 55H340M0 125H340M0 190H340M50 0V220M130 0V220M215 0V220M300 0V220"/></g>' +
+      '<g fill="#E8E5F1" opacity=".75"><rect x="8" y="8" width="34" height="32" rx="5"/><rect x="62" y="8" width="56" height="32" rx="5"/><rect x="140" y="8" width="60" height="32" rx="5"/><rect x="226" y="8" width="62" height="32" rx="5"/><rect x="8" y="68" width="30" height="45" rx="5"/><rect x="140" y="68" width="58" height="42" rx="5"/><rect x="226" y="68" width="62" height="44" rx="5"/><rect x="8" y="138" width="30" height="42" rx="5"/><rect x="62" y="200" width="54" height="16" rx="5"/><rect x="140" y="138" width="58" height="42" rx="5"/><rect x="226" y="200" width="62" height="16" rx="5"/></g>';
+    const markers = pts.map((p, i) =>
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="12" fill="#fff" stroke="var(--accent)" stroke-width="2.4"/>' +
+      '<text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">' + (i + 1) + '</text>' +
+      (opts.labels === false ? '' : '<text x="' + (p.x + 14) + '" y="' + (p.y - 10) + '" font-size="8" font-weight="700" fill="#6D6780">' + esc(p.area) + '</text>')
+    ).join('');
+    return '<div class="map"><svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">' + roads +
+      '<path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 0"/>' +
+      '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/>' + markers + '</svg>' +
+      '<div class="map-legend">OMW 模拟路线 · 非真实地图</div></div>';
+  }
+
+  // 单点导航：从「我的位置」到打卡点的模拟路线图（接入 GPS 后替换为实时定位与路径规划）
+  function navSvg(spot) {
+    const tx = spot.x, ty = spot.y;
+    const sx = 40, sy = 196;
+    const midX = tx > sx ? tx : sx + 70;
+    const route = 'M ' + sx + ' ' + sy + ' L ' + sx + ' 125 L ' + midX + ' 125 L ' + midX + ' ' + ty + ' L ' + tx + ' ' + ty;
+    const roads = '<g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"><path d="M0 55H340M0 125H340M0 190H340M50 0V220M130 0V220M215 0V220M300 0V220"/></g>' +
+      '<g stroke="#E3E0ED" stroke-width="1" fill="none"><path d="M0 55H340M0 125H340M0 190H340M50 0V220M130 0V220M215 0V220M300 0V220"/></g>' +
+      '<g fill="#E8E5F1" opacity=".75"><rect x="8" y="8" width="34" height="32" rx="5"/><rect x="140" y="8" width="60" height="32" rx="5"/><rect x="226" y="8" width="62" height="32" rx="5"/><rect x="140" y="68" width="58" height="42" rx="5"/><rect x="226" y="68" width="62" height="44" rx="5"/></g>' +
+      '<text x="56" y="48" font-size="9" font-weight="700" fill="#B7B0C6">中环</text><text x="230" y="184" font-size="9" font-weight="700" fill="#B7B0C6">尖沙咀</text>';
+    const start = '<circle cx="' + sx + '" cy="' + sy + '" r="8" fill="#2D9B67" stroke="#fff" stroke-width="3"/>' +
+      '<text x="' + (sx + 13) + '" y="' + (sy + 3) + '" font-size="9" font-weight="800" fill="#2D9B67">我的位置</text>';
+    const anchor = tx > 250 ? 'end' : 'start';
+    const end = '<circle cx="' + tx + '" cy="' + ty + '" r="12" fill="var(--accent)" opacity=".18"/>' +
+      '<circle cx="' + tx + '" cy="' + ty + '" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2"/>' +
+      '<text x="' + (tx > 250 ? tx - 16 : tx + 16) + '" y="' + (ty + 3) + '" text-anchor="' + anchor + '" font-size="10" font-weight="800" fill="var(--brand-deep)">' + esc(spot.area) + ' · 终点</text>';
+    return '<div class="map" style="margin:2px 0 12px"><svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">' + roads +
+      '<path d="' + route + '" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".18"/>' +
+      '<path d="' + route + '" fill="none" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      start + end + '</svg>' +
+      '<div class="map-legend" style="left:auto;right:9px">GPS 导航预览 · 路线示意</div></div>';
+  }
+
+  function safetyStrip() {
+    return '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="badge green">' + I.shield.replace('<svg', '<svg style="width:10px;height:10px;vertical-align:-1px"') + ' 实名认证</span><span class="badge green">购票票根</span><span class="badge green">紧急联系人</span><span class="badge green">虚拟中间号</span></div>';
+  }
+
+  function emptySelected() {
+    return '<div class="card center"><div class="icon-tile" style="margin:0 auto 8px">' + I.pin + '</div><div class="h3">还没有勾选打卡点</div><div class="sub" style="margin-top:5px">去「同款打卡」挑几个爱豆同款吧</div><button class="btn btn-soft btn-sm" data-go="spot-search" style="margin-top:12px">去挑同款</button></div>';
+  }
+
+  /* ========== 页面 ========== */
+  const PAGES = {};
+
+  /* 1 登录/注册 */
+  PAGES.login = function () {
+    const isLogin = state.phone === '13800008888';
+    return '<div style="padding:28px 4px 10px">' +
+      '<div class="row" style="gap:8px"><span class="brand-mark" style="font-size:32px">OMW</span><span class="brand-sub" style="font-size:12px">On My Way</span></div>' +
+      '<div class="h1" style="font-size:27px;margin-top:26px">追演路上<br>一起 On My Way</div>' +
+      '<div class="sub" style="margin-top:8px">看演出 · 逛同款 · 找搭子<br>把跨城看演的每一步都安排明白</div>' +
+      '</div>' +
+      '<div class="card" style="margin-top:24px">' +
+        '<div class="h2">' + (isLogin ? '欢迎回来' : '创建账号') + '</div>' +
+        (state.replay ? '<div class="badge" style="margin-bottom:9px">重新体验引导</div>' : '') +
+        '<label class="field"><span>手机号</span><input class="input" id="login-phone" data-bind="phone" type="tel" maxlength="11" placeholder="请输入手机号" value="' + esc(state.phone) + '" /></label>' +
+        '<label class="field"><span>验证码</span><div class="row"><input class="input" id="login-code" type="text" maxlength="6" placeholder="演示验证码 1234" value="' + (state.replay ? '1234' : '') + '" style="flex:1" /><button class="btn btn-soft btn-sm" data-action="send-code">获取验证码</button></div></label>' +
+        '<label class="checkline" style="margin:12px 0 16px"><input type="checkbox" id="consent" /><span>我已阅读并同意《用户协议》《隐私政策》，同意 OMW 为演出日安全守护与路线规划收集必要信息（实时位置仅在行程中授权共享）。</span></label>' +
+        '<button class="btn btn-primary" data-action="login" id="login-submit">' + (isLogin ? '登录' : '注册并继续') + '</button>' +
+        '<div class="center tiny" style="margin-top:12px">' + (state.replay ? '已填好演示信息，勾选同意即可重新体验引导' : '演示账号 13800008888 · 验证码 1234') + '</div>' +
+      '</div>' +
+      '<div class="row" style="gap:8px;margin:16px 0"><div style="height:1px;background:var(--line);flex:1"></div><span class="tiny">或快捷登录</span><div style="height:1px;background:var(--line);flex:1"></div></div>' +
+      '<div class="btn-row">' + ['微信', '小红书', 'QQ'].map(n => '<button class="btn btn-soft btn-sm" data-action="quick-login" data-name="' + n + '">' + n + '</button>').join('') + '</div>';
+  };
+
+  /* 2 偏好设置 */
+  PAGES.prefs = function () {
+    return '<div style="padding:20px 2px 6px"><div class="badge">任务一 · 偏好设置</div>' +
+      '<div class="h1" style="margin-top:10px">先认识一下你</div>' +
+      '<div class="sub">选好偏好，首页和同款推荐才会对味</div></div>' +
+      '<div class="card"><div class="row-between" style="margin-bottom:9px"><div class="h3">喜欢的明星类型</div><span class="tiny">可多选</span></div>' +
+        '<div class="row wrap" style="gap:7px">' + GENRES.map(g => '<button class="chip sm' + (state.genres.includes(g) ? ' active' : '') + '" data-action="toggle-genre" data-v="' + g + '">' + g + '</button>').join('') + '</div></div>' +
+      '<div class="card"><div class="h3" style="margin-bottom:9px">选择你的爱豆</div>' +
+        '<div class="row wrap" style="gap:7px">' + IDOLS.map(g => '<button class="chip sm' + (state.idols.includes(g) ? ' active' : '') + '" data-action="toggle-idol" data-v="' + g + '">' + g + '</button>').join('') + '</div></div>' +
+      '<div class="card"><div class="h3" style="margin-bottom:9px">出行偏好</div>' +
+        '<div class="row wrap" style="gap:7px">' + ['独自出行', '结伴出行', '当天往返', '停留 2 天+'].map(g => '<button class="chip sm' + (state.travelPref === g ? ' active' : '') + '" data-action="set-travel" data-v="' + g + '">' + g + '</button>').join('') + '</div>' +
+        '<div class="h3" style="margin:15px 0 9px">同担偏好</div>' +
+        '<div class="row wrap" style="gap:7px">' + ['只看同担', '不限同担'].map(g => '<button class="chip sm' + (state.sameFandom === g ? ' active' : '') + '" data-action="set-fandom" data-v="' + g + '">' + g + '</button>').join('') + '</div>' +
+        '<label class="field" style="margin-top:14px"><span>紧急联系人（安全守护用，仅本地演示）</span><input class="input" data-bind="emergency" placeholder="姓名 + 手机号" value="' + esc(state.emergency) + '" /></label>' +
+      '</div>' +
+      '<button class="btn btn-primary" data-action="finish-prefs">完成，进入 OMW</button>' +
+      '<div class="center tiny" style="margin-top:10px">偏好只保存在你的浏览器里，随时可以点左上角 OMW 重选</div>';
+  };
+
+  /* 3 首页（双模式） */
+  PAGES.home = function () {
+    if (state.mode === 'concert') {
+      return '<div class="hero"><div class="hero-tag">演出日 · 今晚</div>' +
+        '<div class="h1" style="font-size:22px">香港亚洲博览馆 · 散场守护中</div>' +
+        '<div class="sub">BLACKPINK WORLD TOUR · 香港站 终场</div>' +
+        '<div class="hero-stat"><div><b>22:30</b>预计散场</div><div><b>4.8</b>场馆实测评分</div><div><b>1.2k</b>同场同担在线</div></div></div>' +
+        '<div class="section-head"><div class="h2">演出日快捷入口</div><span class="badge">高效 · 安全</span></div>' +
+        '<div class="row wrap" style="gap:9px">' +
+          [['rideshare', '散场拼车', 'car'], ['rideshare', '平价住宿', 'pin'], ['rideshare', '行李寄存', 'shop'], ['me', '安全守护', 'shield']].map(x =>
+            '<button class="card tight" data-go="' + x[0] + '" style="width:calc(50% - 5px);margin:0;text-align:left;display:flex;gap:9px;align-items:center"><span class="icon-tile">' + I[x[2]] + '</span><span class="h3" style="font-size:12px">' + x[1] + '</span></button>').join('') + '</div>' +
+        '<div class="section"><div class="section-head"><div class="h2">正在成团的散场车</div><button class="link" data-go="rideshare">查看全部 ›</button></div>' +
+          CANDIDATES.slice(0, 2).map(c => '<div class="card tight row" data-action="ride-detail"><span class="avatar sm" style="background:' + c.color + '">' + c.initial + '</span><div class="grow"><div class="h3" style="font-size:12px">' + esc(c.name) + ' · ' + c.dest + '</div><div class="tiny">' + c.time + ' 出发 · 还差 1 人 · 同担 ' + esc(c.idol) + '</div></div><span class="badge berry">去拼车</span></div>').join('') + '</div>' +
+        '<div class="card"><div class="h3" style="margin-bottom:8px">散场安全四件套</div>' + safetyStrip() +
+          '<div class="tiny" style="margin-top:9px;line-height:1.6">实名核验 + 购票票根绑定 + 紧急联系人 + 虚拟代理号码；行程全程可一键分享给亲友。</div></div>';
+    }
+    const mine = recommendedSpots();
+    const top = mine[0];
+    const routeSpots = mine.slice(0, 3);
+    const idolLabel = state.idols.join(' / ') || '爱豆';
+    const routeAreas = routeSpots.map(s => s.area).filter((v, i, a) => a.indexOf(v) === i).join(' → ');
+    return '<div class="hero"><div class="hero-tag">漫游日 · Citywalk</div>' +
+      '<div class="h1" style="font-size:22px">跟着爱豆，逛一座城</div>' +
+      '<div class="sub">' + esc(idolLabel) + ' 同款优先 · 出片机位 · 同担轻社交</div>' +
+      '<button class="btn" data-go="spot-search" style="background:rgba(255,255,255,.92);color:var(--brand-deep);margin-top:14px;width:100%">找爱豆同款打卡点 ' + I.search.replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-3px"') + '</button></div>' +
+      '<div class="section-head"><div class="h2">今日同款路线</div><button class="link" data-go="route-plan">智能规划 ›</button></div>' +
+      [[(state.idols[0] || '爱豆') + ' 同款慢逛线', '为你挑的 ' + routeSpots.length + ' 个同款点 · ' + routeAreas, '约 3.2 km · 42 分钟', routeSpots.map(s => s.id).join(','), routeSpots[0].cat], ['爱豆 MV 场景线', '中环街角 → 维港落日 · 4 个打卡点', '约 2.4 km · 35 分钟', 's7,s11,s3', 'street']].map((r) =>
+        '<div class="card tight" data-action="open-route" data-ids="' + r[3] + '" style="cursor:pointer"><div class="row"><div class="thumb ' + r[4] + '" style="color:#fff">' + I[CATS[r[4]].icon] + '</div><div class="grow"><div class="h3">' + r[0].trim() + '</div><div class="tiny" style="margin-top:4px">' + r[1] + '</div><div class="row" style="margin-top:7px;gap:6px"><span class="badge">' + r[2] + '</span><span class="badge gray">粉丝真实走过</span></div></div></div></div>').join('') +
+      '<div class="section"><div class="section-head"><div class="h2">今日出片机位</div><button class="link" data-action="spot-detail" data-id="' + top.id + '">看指南 ›</button></div>' +
+        '<div class="card tight" data-action="spot-detail" data-id="' + top.id + '" style="cursor:pointer"><div class="row"><span class="icon-tile">' + I.camera + '</span><div class="grow"><div class="h3">' + esc(top.name) + '</div><div class="tiny">' + esc(top.light) + ' · ' + esc(top.angle) + '</div></div></div></div></div>' +
+      '<div class="section-head"><div class="h2">按品类找同款</div></div>' +
+      '<div class="row wrap" style="gap:8px">' + Object.keys(CATS).map(k => '<button class="chip" data-action="cat" data-v="' + k + '">' + CATS[k].name + '</button>').join('') + '</div>' +
+      '<div class="section"><div class="section-head"><div class="h2">为你推荐 · 同款打卡地</div><button class="link" data-go="spot-search">查看更多 ›</button></div>' +
+        '<div class="tiny" style="margin:-2px 0 9px">按你选的 ' + esc(idolLabel) + ' 优先展示</div>' +
+        mine.slice(0, 5).map(s => spotCard(s, false)).join('') + '</div>';
+  };
+
+  /* 4 同款打卡搜索 */
+  PAGES['spot-search'] = function () {
+    const shown = searchResults();
+    const meta = searchMeta();
+    const hot = Array.from(new Set((state.idols || []).concat(['王一博', '蔡依林', '尖沙咀', '中环']))).slice(0, 8);
+    return '<div class="h2">同款打卡</div>' +
+      '<div class="row" style="gap:8px"><div class="input" style="flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px">' + I.search.replace('<svg', '<svg style="width:16px;height:16px;color:var(--muted);flex:0 0 16px"') + '<input id="spot-search-input" data-bind="searchTerm" placeholder="搜明星 / 地点 / 关键词" value="' + esc(state.searchTerm) + '" style="border:0;background:transparent;outline:none;width:100%;font-size:13px;color:var(--ink);font-family:var(--font)" /></div>' +
+      '<button class="icon-tile" data-action="ai-scan" style="border:0;cursor:pointer;width:42px;height:42px;flex-basis:42px" aria-label="AI 识图">' + I.camera + '</button></div>' +
+      '<div class="tiny" style="margin:7px 0 12px">AI 识图：拍下街景/店铺，帮你认出是哪位爱豆的同款</div>' +
+      '<div class="row wrap" style="gap:7px;margin-bottom:12px">' + hot.map(k => '<button class="chip sm' + (state.idols.indexOf(k) >= 0 ? ' active' : '') + '" data-action="hot-search" data-v="' + k + '">' + k + '</button>').join('') + '</div>' +
+      '<div class="section-head"><div class="h2" id="search-head">' + meta.head + '</div><button class="link" data-go="spot-list">全部分类 ›</button></div>' +
+      '<div class="tiny" id="search-hint" style="margin:-2px 0 9px">' + meta.hint + '</div>' +
+      '<div id="search-results">' + shown.map(s => spotCard(s, false)).join('') + '</div>' +
+      '<div class="tiny center" id="no-result" style="display:' + (shown.length ? 'none' : '') + ';padding:16px">没有找到相关打卡点，换个关键词试试～</div>';
+  };
+
+  /* 5 打卡分类列表 */
+  PAGES['spot-list'] = function () {
+    const cat = state.spotCat;
+    const list = recommendedSpots().filter(s => s.cat === cat);
+    return '<div class="row-between" style="margin-bottom:10px"><div class="h2" style="margin:0">同款打卡 · 分类</div><span class="badge">粉丝真实评价</span></div>' +
+      '<div class="chip-row">' + Object.keys(CATS).map(k => '<button class="chip sm' + (cat === k ? ' active' : '') + '" data-action="cat" data-v="' + k + '">' + CATS[k].name + '</button>').join('') + '</div>' +
+      '<div class="sub" style="margin:10px 0 12px">共 ' + list.length + ' 个' + CATS[cat].name + ' · 你选的 ' + esc(state.idols.join(' / ') || '爱豆') + ' 排在最前 · 勾选多个点可一键串联路线</div>' +
+      list.map(s => spotCard(s, true)).join('') +
+      '<div class="dock"><div class="row"><div class="grow"><div class="h3" id="dock-count">已选 ' + state.selected.length + ' 个打卡点</div><div class="tiny">智能串联，少走回头路</div></div><button class="btn btn-primary btn-sm" data-go="route-plan">规划路线</button></div></div>';
+  };
+
+  /* 6 单点详情 */
+  PAGES['spot-detail'] = function (p) {
+    const s = SPOTS.find(x => x.id === p.id) || SPOTS[0];
+    const on = state.selected.includes(s.id);
+    return '<div class="hero" style="min-height:132px"><div class="hero-tag">' + CATS[s.cat].name + ' · 爱豆同款</div>' +
+      '<div class="h1" style="font-size:19px">' + esc(s.name) + '</div>' +
+      '<div class="sub">' + I.pin.replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-2px"') + ' ' + s.area + ' · ' + esc(s.idol) + ' 同款 · 评分 ' + s.rating + '</div></div>' +
+      '<div class="card"><div class="h3">机位指南 · 照着拍就对了</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">' +
+          [['拍摄角度', s.angle, 'camera'], ['推荐天气', s.weather, 'spark'], ['光线时段', s.light, 'clock'], ['构图建议', s.frame, 'star']].map(x =>
+            '<div class="card flat tight" style="margin:0;background:var(--accent-soft);border-color:transparent"><div class="row" style="gap:5px;color:var(--accent)">' + I[x[2]].replace('<svg', '<svg style="width:13px;height:13px"') + '<span class="tiny" style="color:var(--accent);font-weight:800">' + x[0] + '</span></div><div class="sub" style="margin-top:5px;font-size:11px">' + esc(x[1]) + '</div></div>').join('') + '</div></div>' +
+      '<div class="card"><div class="h3">实用信息</div><div class="list-item"><span class="icon-tile">' + I.pin + '</span><div class="grow"><div class="h3" style="font-size:12px">地址</div><div class="tiny">' + s.address + '</div></div></div>' +
+        '<div class="list-item"><span class="icon-tile">' + I.clock + '</span><div class="grow"><div class="h3" style="font-size:12px">营业时间</div><div class="tiny">' + s.hours + '</div></div></div>' +
+        '<div class="list-item"><span class="icon-tile">' + I.ticket + '</span><div class="grow"><div class="h3" style="font-size:12px">人均</div><div class="tiny">' + s.price + '</div></div></div></div>' +
+      '<div class="card"><div class="row-between" style="margin-bottom:6px"><div class="h3">粉丝真实评价</div><span class="badge berry">避坑提示</span></div>' +
+        '<div class="sub" style="color:var(--berry);margin-bottom:8px">避坑提示：' + esc(s.avoid) + '</div>' +
+        s.comments.map(c => '<div class="list-item"><span class="avatar sm">' + esc(c.u.slice(0, 1)) + '</span><div class="grow"><div class="h3" style="font-size:12px">' + esc(c.u) + '</div><div class="tiny">' + esc(c.t) + '</div></div></div>').join('') + '</div>' +
+      '<div class="dock"><div class="btn-row"><button class="btn btn-soft btn-sm" data-action="camera">' + I.camera.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-3px"') + ' 拍照打卡</button>' +
+        '<button class="btn btn-soft btn-sm" data-action="mock-nav" data-id="' + s.id + '">' + I.nav.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-3px"') + ' 前往导航</button>' +
+        '<button class="btn btn-primary btn-sm" data-action="pick" data-id="' + s.id + '">' + (on ? '已加入路线 ✓' : '加入路线 +') + '</button></div></div>';
+  };
+
+  /* 7 多点路线规划 */
+  PAGES['route-plan'] = function () {
+    const picked = state.selected.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
+    return '<div class="row-between"><div class="h2" style="margin:0">智能路线规划</div><span class="badge">少走回头路</span></div>' +
+      '<div class="sub" style="margin:6px 0 12px">勾选打卡点，OMW 帮你按距离串成一条顺路 Citywalk</div>' +
+      '<div class="section-head"><div class="h3">跨品类快捷切换</div><span class="tiny">点一下加入该品类热门点</span></div>' +
+      '<div class="chip-row">' + Object.keys(CATS).map(k => '<button class="chip sm" data-action="add-cat" data-v="' + k + '">' + I[CATS[k].icon].replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-2px"') + ' ' + CATS[k].short + '</button>').join('') + '</div>' +
+      '<div class="section-head" style="margin-top:14px"><div class="h3">已选打卡点（' + picked.length + '）</div><button class="link" data-action="clear-selected">清空</button></div>' +
+      (picked.length ? picked.map((s, i) => '<div class="card tight row"><span class="badge">' + (i + 1) + '</span><div class="grow"><div class="h3" style="font-size:12px">' + esc(s.name) + '</div><div class="tiny">' + s.area + ' · ' + CATS[s.cat].name + '</div></div><button class="link" data-action="remove-pick" data-id="' + s.id + '">移除</button></div>').join('') : emptySelected()) +
+      '<div class="card"><div class="h3">出行方式偏好</div><div class="chip-row" style="margin-top:9px">' +
+        [['walk', '步行'], ['bike', '骑行'], ['bus', '公交'], ['taxi', '打车']].map(t => '<button class="chip sm' + (state.transport === t[0] ? ' active' : '') + '" data-action="transport" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+        '<div class="tiny" style="margin-top:9px">选好方式，点一下就能把打卡点串成少走回头路的路线</div></div>' +
+      '<button class="btn btn-primary" data-action="plan-route">' + I.spark.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"') + ' 智能规划路线</button>';
+  };
+
+  /* 8 路线结果 */
+  PAGES['route-result'] = function () {
+    let ids = state.selected.slice();
+    if (!ids.length) ids = ['s1', 's3', 's5'];
+    const pts = ids.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
+    const speeds = { walk: [4.6, '步行'], bike: [13, '骑行'], bus: [18, '公交'], taxi: [26, '打车'] };
+    const sp = speeds[state.transport] || speeds.walk;
+    const dist = (1.1 + pts.length * 0.7).toFixed(1);
+    const mins = Math.max(8, Math.round(dist / sp[0] * 60 + pts.length * 4));
+    return '<div class="row-between"><div class="h2" style="margin:0">路线生成成功</div><span class="badge green">' + sp[1] + '</span></div>' +
+      '<div class="sub" style="margin:6px 0 12px">已按最短绕行串联 ' + pts.length + ' 个打卡点 · 数据为模拟示意</div>' +
+      mapSvg(ids) +
+      '<div class="card tight" style="margin-top:12px"><div class="row" style="justify-content:space-around">' +
+        '<div class="center"><div class="h3" style="color:var(--accent)" id="route-dist">' + dist + ' km</div><div class="tiny">步行距离</div></div>' +
+        '<div class="center"><div class="h3" style="color:var(--accent)" id="route-time">' + mins + ' 分钟</div><div class="tiny">预计耗时</div></div>' +
+        '<div class="center"><div class="h3" style="color:var(--accent)">' + pts.length + '</div><div class="tiny">打卡点</div></div></div></div>' +
+      '<div class="card"><div class="h3">路线详情</div>' + pts.map((s, i) => '<div class="list-item"><span class="badge">' + (i + 1) + '</span><div class="grow"><div class="h3" style="font-size:12px">' + esc(s.name) + '</div><div class="tiny">' + s.area + ' · 推荐停留 ' + (12 + i * 3) + ' 分钟</div></div><span class="tiny">' + (i === pts.length - 1 ? '终点' : '→ ' + (8 + i * 5) + ' 分钟') + '</span></div>').join('') + '</div>' +
+      '<div class="chip-row" style="margin-bottom:12px">' + [['walk', '步行'], ['bike', '骑行'], ['bus', '公交'], ['taxi', '打车']].map(t => '<button class="chip sm' + (state.transport === t[0] ? ' active' : '') + '" data-action="transport-result" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+      '<div class="btn-row"><button class="btn btn-primary" data-action="export-route">' + I.download.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"') + ' 导出水印路线图</button>' +
+      '<button class="btn btn-soft" data-action="share-sheet">' + I.share.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"') + ' 分享</button></div>';
+  };
+
+  /* 9 散场拼车 */
+  PAGES.rideshare = function () {
+    const tab = state.rideTab;
+    return '<div class="row-between"><div class="h2" style="margin:0">散场拼车</div><span class="badge berry">实名 · 安全</span></div>' +
+      '<div class="card tight" style="margin-top:10px"><div class="row"><span class="icon-tile">' + I.shield + '</span><div class="grow"><div class="h3" style="font-size:12px">身份真伪难辨？先认证再结伴</div><div class="tiny">实名 + 购票票根 + 紧急联系人 + 虚拟代理号码</div></div></div></div>' +
+      '<div class="chip-row" style="margin:12px 0">' +
+        '<button class="chip' + (tab === 'publish' ? ' active' : '') + '" data-action="ride-tab" data-v="publish">发布搭子需求</button>' +
+        '<button class="chip' + (tab === 'find' ? ' active' : '') + '" data-action="ride-tab" data-v="find">找同路搭子</button></div>' +
+      (tab === 'publish' ?
+        '<div class="card"><div class="h3">发布我的散场需求</div>' +
+          '<div style="margin-top:11px"><label class="field"><span>散场时间</span><select class="select" id="ride-time"><option>22:20 左右</option><option>22:40 左右</option><option>23:00 左右</option></select></label></div>' +
+          '<label class="field"><span>目的地</span><select class="select" id="ride-dest"><option>罗湖口岸</option><option>落马洲口岸</option><option>尖沙咀酒店</option><option>中环码头</option></select></label>' +
+          '<div class="h3" style="margin-bottom:8px">结伴诉求</div><div class="row wrap" style="gap:7px">' + ['同担优先', '走人多路线', '可分摊车费', '女生同行'].map(n => '<button class="chip sm' + (state.needs.includes(n) ? ' active' : '') + '" data-action="toggle-need" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
+          '<label class="field" style="margin-top:14px"><span>对外昵称（保护真实姓名）</span><input class="input" id="ride-nick" placeholder="例如：追演小圆" /></label>' +
+          '<label class="field"><span>紧急联系人</span><input class="input" id="ride-emergency" placeholder="姓名 + 手机号" value="' + esc(state.emergency) + '" /></label>' +
+          '<button class="btn btn-primary" data-action="publish-need">发布并寻找搭子</button>' +
+          '<div class="tiny center" style="margin-top:9px">发布即表示同意在行程中共享实时位置给同行搭子</div></div>' :
+        '<div class="card"><div class="h3">为你粗筛的候选搭子</div><div class="tiny" style="margin:5px 0 9px">同担标识 + 认证标签优先展示 · 共 ' + CANDIDATES.length + ' 人</div>' +
+          CANDIDATES.slice(0, 2).map(c => '<div class="list-item"><span class="avatar sm" style="background:' + c.color + '">' + c.initial + '</span><div class="grow"><div class="h3" style="font-size:12px">' + esc(c.name) + ' <span class="badge">' + esc(c.idol) + ' 同担</span></div><div class="tiny">' + c.time + ' · ' + c.dest + ' · 安全分 ' + c.score + '</div></div></div>').join('') +
+          '<button class="btn btn-primary" data-action="auth-gate">' + (state.verified ? '查看全部搭子' : '完成安全认证，查看搭子') + '</button></div>') +
+      '<div class="card"><div class="h3">为什么需要认证？</div><div class="tiny" style="margin-top:6px;line-height:1.7">实名、票根和紧急联系人都验过，才放心一起走。认证完就能看到全部搭子。</div></div>';
+  };
+
+  /* 10 实名/购票认证 */
+  PAGES.verify = function () {
+    return '<div class="row-between"><div class="h2" style="margin:0">安全认证</div><span class="badge green">4 步完成</span></div>' +
+      '<div class="sub" style="margin:6px 0 12px">全部信息仅用于搭子间信任背书，演示数据保存在本地</div>' +
+      '<div class="card"><div class="h3">① 实名认证</div><label class="field" style="margin-top:10px"><span>真实姓名</span><input class="input" id="verify-name" placeholder="请输入姓名" /></label>' +
+        '<label class="field" style="margin-bottom:0"><span>身份证号（脱敏存储）</span><input class="input" id="verify-id" placeholder="如 4403**********1234" /></label></div>' +
+      '<div class="card"><div class="h3">② 绑定购票记录</div><div class="tiny" style="margin:5px 0 10px">上传票根或选择已购票场次，通行后自动核验</div>' +
+        '<button class="btn btn-soft btn-sm" data-action="upload-ticket" id="ticket-btn">' + I.ticket.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-3px"') + ' 上传票根（模拟）</button>' +
+        '<div class="tiny" id="ticket-status" style="margin-top:8px">尚未上传</div></div>' +
+      '<div class="card"><div class="h3">③ 关联社交账号 / 观演记录</div><div class="chip-row" style="margin-top:10px">' + ['超话 LV6+', '过往观演 5 场+', '小红书账号已绑'].map(x => '<button class="chip sm active" data-action="noop">' + x + '</button>').join('') + '</div></div>' +
+      '<div class="card"><div class="h3">④ 安全行程卡</div><div class="tiny" style="margin:6px 0 10px">完成后自动生成：虚拟代理号码 + 安全分 + 紧急联系人</div>' + safetyStrip() + '</div>' +
+      '<button class="btn btn-primary" data-action="finish-verify">' + I.shield.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"') + ' 完成认证，生成安全行程卡</button>';
+  };
+
+  /* 11 候选搭子池 */
+  PAGES.candidates = function () {
+    let list = CANDIDATES.slice();
+    if (state.candidateFilter === '同担') list = list.filter(c => c.idol === 'BLACKPINK');
+    if (state.candidateFilter === '同目的地') list = list.filter(c => c.dest === '罗湖口岸');
+    if (state.candidateFilter === '已认证') list = list.filter(c => c.tags.length >= 3);
+    return '<div class="row-between"><div class="h2" style="margin:0">候选搭子</div><span class="badge green">安全分优先</span></div>' +
+      '<div class="card tight" style="margin-top:10px"><div class="row"><span class="icon-tile">' + I.shield + '</span><div class="grow"><div class="h3" style="font-size:12px">安全行程卡已生效</div><div class="tiny">中间号 170****6688 · 安全分 96 · 紧急联系人已绑定</div></div><button class="link" data-go="me">查看</button></div></div>' +
+      '<div class="chip-row" style="margin:12px 0">' + ['全部', '同担', '已认证', '同目的地'].map(f => '<button class="chip sm' + (state.candidateFilter === f ? ' active' : '') + '" data-action="cand-filter" data-v="' + f + '">' + f + '</button>').join('') + '</div>' +
+      (list.length ? list.map(c => '<div class="card"><div class="row"><span class="avatar" style="background:' + c.color + '">' + c.initial + '</span><div class="grow"><div class="row" style="gap:5px;flex-wrap:wrap"><span class="h3">' + esc(c.name) + '</span><span class="badge">' + esc(c.idol) + ' 同担</span></div><div class="tiny" style="margin-top:4px">' + c.level + ' · 观演 ' + c.shows + ' 场 · 安全分 <b style="color:var(--green,#2D9B67)">' + c.score + '</b></div></div><span class="badge green">' + c.time + '</span></div>' +
+        '<div class="tiny" style="margin:10px 0">' + esc(c.note) + '</div>' +
+        '<div class="row wrap" style="gap:5px">' + c.tags.map(t => '<span class="badge gray">' + t + '</span>').join('') + '</div>' +
+        '<div class="row-between" style="margin-top:11px"><span class="tiny">目的地：' + c.dest + '</span>' +
+          (state.applied[c.id] ? '<button class="btn btn-soft btn-sm" data-go="carpool">查看拼车详情 ›</button>' : '<button class="btn btn-primary btn-sm" data-action="apply" data-id="' + c.id + '">发送申请</button>') + '</div></div>').join('') : '<div class="card center"><div class="h3">暂无符合条件的搭子</div><div class="tiny">换个筛选条件试试</div></div>') +
+      '<div class="tiny center" style="margin-top:6px">申请后对方同意才会进入拼车详情，不会暴露你的真实号码</div>';
+  };
+
+  /* 12 拼车详情 */
+  PAGES.carpool = function () {
+    return '<div class="h2">成团拼车详情</div><div class="sub" style="margin:5px 0 12px">上车前请与司机核对拼车码</div>' +
+      '<div class="hero" style="text-align:center"><div class="hero-tag">上车核对码</div>' +
+        '<div style="font-size:32px;font-weight:900;letter-spacing:3px;margin:8px 0">OMW · 8246</div>' +
+        '<div class="sub">粤 B·OMW88 · 白色特斯拉 Model 3</div>' +
+        '<button class="btn btn-sm" data-action="copy-code" style="background:rgba(255,255,255,.9);color:var(--brand-deep);margin-top:11px">' + I.copy.replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' 复制拼车码</button></div>' +
+      '<div class="card"><div class="h3">行程信息</div>' +
+        '<div class="list-item"><span class="icon-tile">' + I.clock + '</span><div class="grow"><div class="h3" style="font-size:12px">出发时间</div><div class="tiny">今晚 22:40 · 亚洲博览馆 G 口</div></div></div>' +
+        '<div class="list-item"><span class="icon-tile">' + I.pin + '</span><div class="grow"><div class="h3" style="font-size:12px">目的地</div><div class="tiny">罗湖口岸 · 预计 23:20 到达</div></div></div>' +
+        '<div class="list-item"><span class="icon-tile">' + I.heart + '</span><div class="grow"><div class="h3" style="font-size:12px">同乘搭子</div><div class="tiny">你 · 小鹿快跑 · 阿桃（均已实名认证）</div></div></div></div>' +
+      '<div class="card"><div class="row-between"><div class="h3">司机位置追踪</div><span class="badge green">司机已核验</span></div>' +
+        mapSvg(['s4', 's10', 's2'], { labels: false }) +
+        '<button class="btn btn-soft btn-sm" data-go="tracking" style="margin-top:10px">' + I.nav.replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' 查看实时位置</button></div>' +
+      '<div class="card tight"><div class="row"><span class="icon-tile">' + I.shield + '</span><div class="grow"><div class="h3" style="font-size:12px">安全守护已开启</div><div class="tiny">虚拟中间号 170****6688 · 行程已可一键分享亲友</div></div></div></div>' +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn btn-soft" data-action="share-sheet">' + I.share.replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-3px"') + ' 分享行程</button><button class="btn btn-primary" data-go="chat">' + I.chat.replace('<svg', '<svg style="width:15px;height:15px;vertical-align:-3px"') + ' 站内聊天</button></div>';
+  };
+
+  /* 13 行程追踪 */
+  PAGES.tracking = function () {
+    return '<div class="row-between"><div class="h2" style="margin:0">实时行程追踪</div><span class="badge green">位置模拟中</span></div>' +
+      '<div class="card" style="margin-top:10px;padding:10px"><div class="map" style="border:0">' +
+        '<svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">' +
+          '<g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"><path d="M0 60H340M0 130H340M0 190H340M55 0V220M135 0V220M220 0V220M300 0V220"/></g>' +
+          '<g fill="#E8E5F1" opacity=".7"><rect x="8" y="8" width="36" height="38" rx="5"/><rect x="70" y="8" width="52" height="38" rx="5"/><rect x="148" y="8" width="58" height="38" rx="5"/><rect x="238" y="8" width="50" height="38" rx="5"/><rect x="8" y="72" width="36" height="46" rx="5"/><rect x="148" y="72" width="58" height="46" rx="5"/><rect x="238" y="72" width="50" height="46" rx="5"/><rect x="8" y="143" width="36" height="38" rx="5"/><rect x="70" y="202" width="52" height="14" rx="5"/><rect x="148" y="143" width="58" height="38" rx="5"/><rect x="238" y="202" width="50" height="14" rx="5"/></g>' +
+          '<path id="trackPath" d="M40 180 L55 180 L55 130 L135 130 L135 60 L220 60 L220 130 L300 130" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+          '<circle cx="40" cy="180" r="8" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/><text x="40" y="184" text-anchor="middle" font-size="9" font-weight="800" fill="var(--accent)">起</text>' +
+          '<circle cx="300" cy="130" r="8" fill="#fff" stroke="#FF6B81" stroke-width="2.5"/><text x="300" y="134" text-anchor="middle" font-size="9" font-weight="800" fill="#FF6B81">终</text>' +
+          '<circle cx="300" cy="130" r="15" fill="#FF6B81" class="pulse-dot"/>' +
+          '<g><circle r="13" fill="#FF6B81" opacity=".22"/><circle r="7" fill="#fff" stroke="var(--brand)" stroke-width="3"/><text x="0" y="3" text-anchor="middle" font-size="8" font-weight="bold" fill="#C2559B">车</text>' +
+            '<animateMotion dur="11s" repeatCount="indefinite" rotate="auto"><mpath href="#trackPath"/></animateMotion></g>' +
+        '</svg><div class="map-legend">OMW 模拟轨迹 · 非真实定位</div></div></div>' +
+      '<div class="card"><div class="row-between"><div><div class="h3">预计 23:20 到达罗湖口岸</div><div class="tiny">司机 3 分钟后到达上车点</div></div><span class="badge berry" id="eta-badge">约 18 分钟</span></div>' +
+        '<div class="progress" style="margin-top:12px"><i style="width:38%"></i></div>' +
+        '<div class="steps"><div class="step done"><i></i>已接单</div><div class="step done"><i></i>司机前往</div><div class="step done"><i></i>已上车</div><div class="step"><i></i>到达</div></div></div>' +
+      '<div class="card"><div class="h3">司机与车辆</div><div class="list-item"><span class="avatar sm" style="background:#7EB8D8">陈</span><div class="grow"><div class="h3" style="font-size:12px">陈师傅 · 五星司机</div><div class="tiny">粤 B·OMW88 · 白色特斯拉 Model 3</div></div><span class="badge green">已核验</span></div>' +
+        '<div class="btn-row" style="margin-top:9px"><button class="btn btn-soft btn-sm" data-go="chat">联系司机</button><button class="btn btn-soft btn-sm" data-action="call-emergency">呼叫紧急联系人</button></div></div>' +
+      '<button class="btn btn-primary" data-action="share-sheet">' + I.share.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"') + ' 一键分享行程给亲友</button>';
+  };
+
+  /* 14 站内聊天 */
+  PAGES.chat = function () {
+    const msgs = state.messages.length ? state.messages : [
+      { who: 'them', t: '我从 G 口出来，穿白色外套，等会儿见～', time: '22:18' },
+      { who: 'me', t: '好的！我拿了粉色应援棒，很好认', time: '22:19' },
+      { who: 'them', t: '拼车码是 OMW·8246，上车前和司机对一下就稳妥啦', time: '22:20' }
+    ];
+    return '<div class="row-between"><div><div class="h2" style="margin:0">小鹿快跑</div><div class="tiny">BLACKPINK 同担 · 超话 LV8 · 安全分 96</div></div><span class="badge green">实名认证</span></div>' +
+      '<div class="card tight" style="margin-top:10px"><div class="row"><span class="icon-tile">' + I.shield + '</span><div class="grow"><div class="tiny">搭子间沟通留在站内，不跳外部软件；号码已做虚拟代理处理。</div></div></div></div>' +
+      '<div class="chat-wrap" style="margin-top:14px">' + msgs.map(m => '<div class="bubble ' + m.who + '">' + esc(m.t) + '<span class="time">' + m.time + '</span></div>').join('') + '</div>' +
+      '<div class="chip-row" style="margin-top:14px">' + ['我在场馆 G 口', '马上到', '注意安全', '拼车码已核对'].map(q => '<button class="chip sm" data-action="quick-reply" data-v="' + q + '">' + q + '</button>').join('') + '</div>' +
+      '<div class="chat-input-bar"><input class="input" id="chat-input" placeholder="发消息给搭子…" /><button class="btn btn-primary btn-sm" data-action="send-chat">发送</button></div>';
+  };
+
+  /* 演出日 · 信息中心（底部 Tab 专属页） */
+  PAGES.info = function () {
+    const notices = [
+      { icon: 'ticket', tag: '演出提醒', title: '今晚 22:30 散场 · 亚洲博览馆 G 口', desc: '建议提前 15 分钟到集合点，场馆内人流密集，请保管好随身物品', time: '18:20', go: 'home' },
+      { icon: 'car', tag: '拼车动态', title: '小鹿快跑已同意你的拼车申请', desc: '上车核对码 OMW·8246 · 司机 3 分钟后到达 G 口', time: '21:46', go: 'carpool' },
+      { icon: 'shield', tag: '安全守护', title: '行程分享已开启', desc: '紧急联系人可在行程中查看实时位置；号码已做虚拟代理处理', time: '21:50', go: 'tracking' },
+      { icon: 'heart', tag: '同担动态', title: '你关注的爱豆新增 3 条同款机位', desc: '尖沙咀转角咖啡 · 粉丝实测 15:00 侧逆光最出片', time: '20:12', go: 'spot-detail' }
+    ];
+    return '<div class="row-between"><div class="h2" style="margin:0">信息中心</div><span class="badge berry">' + notices.length + ' 条新消息</span></div>' +
+      '<div class="sub" style="margin:6px 0 12px">演出提醒、拼车动态与安全守护通知都收在这里</div>' +
+      notices.map((n, i) => '<div class="card tight" ' + (n.go === 'spot-detail' ? 'data-action="spot-detail" data-id="s1"' : 'data-go="' + n.go + '"') + ' style="cursor:pointer">' +
+        '<div class="row"><span class="icon-tile">' + I[n.icon] + '</span><div class="grow">' +
+        '<div class="row" style="gap:5px"><span class="badge' + (i === 1 ? ' berry' : i === 2 ? ' green' : '') + '">' + n.tag + '</span>' +
+        '<span class="tiny" style="margin-left:auto">' + n.time + '</span></div>' +
+        '<div class="h3" style="font-size:12px;margin-top:6px">' + n.title + '</div>' +
+        '<div class="tiny" style="margin-top:3px">' + n.desc + '</div></div>' +
+        (i < 3 ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--berry);flex:0 0 7px"></span>' : '') + '</div></div>').join('') +
+      '<div class="card tight"><div class="row"><span class="icon-tile">' + I.shield + '</span><div class="grow"><div class="h3" style="font-size:12px">不想错过任何散场通知？</div><div class="tiny">信息中心会在演出日聚合场馆、拼车与行程提醒</div></div></div></div>';
+  };
+
+  /* 15 我的 */
+  PAGES.me = function () {
+    const verified = state.verified;
+    return '<div class="card"><div class="row"><span class="avatar" style="width:52px;height:52px;flex-basis:52px;font-size:18px">' + (state.phone ? state.phone.slice(-2) : 'OM') + '</span>' +
+      '<div class="grow"><div class="h1" style="font-size:18px;margin:0">追演小圆</div><div class="tiny">' + (state.prefsDone ? state.idols.join(' · ') : '完成偏好设置后展示') + '</div></div>' +
+      '<span class="badge gold">' + (verified ? '信任等级 ★★★★' : '信任等级 ★★') + '</span></div></div>' +
+      '<div class="card"><div class="h3">认证状态</div>' +
+        '<div class="verify-item"><span class="verify-dot">✓</span><div class="grow"><div class="h3" style="font-size:12px">实名认证</div><div class="tiny">' + (verified ? '已核验 · 身份信息脱敏存储' : '待完成') + '</div></div></div>' +
+        '<div class="verify-item"><span class="verify-dot">✓</span><div class="grow"><div class="h3" style="font-size:12px">购票记录绑定</div><div class="tiny">' + (verified ? '已绑定 2 场演出票根' : '待完成') + '</div></div></div>' +
+        '<div class="verify-item"><span class="verify-dot' + (verified ? '' : ' pending') + '">' + (verified ? '✓' : '!') + '</span><div class="grow"><div class="h3" style="font-size:12px">紧急联系人</div><div class="tiny">' + (state.emergency || '待填写') + '</div></div><button class="link" data-go="prefs">设置</button></div>' +
+        (verified ? '<div class="verify-item"><span class="verify-dot">✓</span><div class="grow"><div class="h3" style="font-size:12px">安全行程卡</div><div class="tiny">中间号 170****6688 · 安全分 96</div></div></div>' : '') +
+        (verified ? '' : '<button class="btn btn-soft btn-sm" data-go="verify" style="margin-top:10px">去完成安全认证</button>') + '</div>' +
+      '<div class="card"><div class="h3">我的偏好</div><div class="row wrap" style="gap:6px;margin-top:9px">' + state.genres.concat(state.idols).map(x => '<span class="chip sm active" style="cursor:default">' + esc(x) + '</span>').join('') + '</div>' +
+        '<div class="tiny" style="margin-top:9px">' + state.travelPref + ' · ' + state.sameFandom + '</div></div>' +
+      '<div class="card"><div class="row-between" style="margin-bottom:8px"><div class="h3">我的路线</div><button class="link" data-go="route-plan">规划新路线 ›</button></div>' +
+        [['Jennie 同款慢逛线', '5 个点 · 3.2 km · 42 分钟', ['s1', 's3', 's5']], ['爱豆 MV 场景线', '4 个点 · 2.4 km · 35 分钟', ['s7', 's11', 's3']]].map(r =>
+          '<div class="list-item"><span class="icon-tile">' + I.pin + '</span><div class="grow"><div class="h3" style="font-size:12px">' + r[0] + '</div><div class="tiny">' + r[1] + '</div></div><button class="link" data-action="export-my" data-ids="' + r[2].join(',') + '">导出</button></div>').join('') + '</div>' +
+      '<div class="card"><div class="h3">隐私与中间号说明</div><div class="tiny" style="margin-top:6px;line-height:1.7">结伴期间双方只看到 170 虚拟代理号码，行程结束后自动失效；实时位置仅在行程中共享给已确认的搭子与紧急联系人，随时可关闭。</div>' +
+        '<div class="row-between" style="margin-top:11px"><span class="h3" style="font-size:12px">行程位置共享</span><span class="badge green">开启中（模拟）</span></div></div>' +
+      '<button class="btn btn-outline" data-action="reset" style="margin-top:6px">重置演示数据</button>';
+  };
+
+  /* ========== 交互动作 ========== */
+  const ACTIONS = {
+    'close-mask': () => closeModal(),
+    'noop': () => {},
+    'send-code': () => toast('验证码已发送（演示：1234）'),
+    'quick-login': (el) => {
+      if (!$('#consent').checked) { toast('请先勾选信息收集同意'); return; }
+      state.loggedIn = true; state.phone = '13800008888'; state.replay = false; saveState(); go('prefs');
+    },
+    'login': () => {
+      const phone = ($('#login-phone') || {}).value || '';
+      const code = ($('#login-code') || {}).value || '';
+      if (!/^\d{11}$/.test(phone)) { toast('请输入 11 位手机号'); return; }
+      if (code.length < 4) { toast('请输入验证码（演示 1234）'); return; }
+      if (!$('#consent').checked) { toast('请先勾选信息收集同意'); return; }
+      const replay = state.replay;
+      state.phone = phone; state.loggedIn = true; state.replay = false; saveState();
+      if (replay) { toast('已回到偏好设置'); go('prefs'); return; }
+      toast(state.prefsDone ? '登录成功' : '注册成功，先设置偏好吧');
+      go(state.prefsDone ? 'home' : 'prefs');
+    },
+    'toggle-genre': (el) => { toggleIn('genres', el.dataset.v); render(); },
+    'toggle-idol': (el) => { toggleIn('idols', el.dataset.v); render(); },
+    'set-travel': (el) => { state.travelPref = el.dataset.v; saveState(); render(); },
+    'set-fandom': (el) => { state.sameFandom = el.dataset.v; saveState(); render(); },
+    'finish-prefs': () => {
+      if (!state.genres.length || !state.idols.length) { toast('至少选一个明星类型和爱豆'); return; }
+      state.prefsDone = true; saveState(); toast('偏好已保存'); go('home');
+    },
+    'cat': (el) => { state.spotCat = el.dataset.v; saveState(); go('spot-list'); },
+    'hot-search': (el) => {
+      state.searchTerm = el.dataset.v; saveState();
+      const input = $('#spot-search-input'); if (input) input.value = state.searchTerm;
+      filterSearch();
+    },
+    'ai-scan': () => {
+      showModal('<div class="grabber"></div><div class="h3">AI 识图 · 找同款</div><p>对准街景或店铺拍照，识别爱豆同款打卡点</p>' +
+        '<div id="ai-result" class="card shimmer" style="height:130px;display:grid;place-items:center;color:#fff;font-weight:800">正在识别画面…</div>' +
+        '<button class="btn btn-primary" data-action="ai-capture">模拟拍照识别</button>');
+    },
+    'ai-capture': () => {
+      const box = $('#ai-result'); if (!box) return;
+      const rec = recommendedSpots(1)[0];
+      box.className = 'card'; box.style.height = 'auto'; box.style.color = 'var(--ink)';
+      box.innerHTML = '<div class="row"><div class="thumb cafe" style="color:#fff">' + I.coffee + '</div><div class="grow"><div class="h3">识别成功</div><div class="tiny">' + esc(rec.name) + ' · 相似度 94%</div></div></div>';
+      const btn = $('[data-action="ai-capture"]'); if (btn) { btn.textContent = '查看打卡详情'; btn.dataset.action = 'ai-result-go'; btn.dataset.id = rec.id; }
+    },
+    'ai-result-go': (el) => { closeModal(); go('spot-detail', { id: el.dataset.id || 's1' }); },
+    'spot-detail': (el) => go('spot-detail', { id: el.dataset.id }),
+    'pick': (el) => {
+      const id = el.dataset.id;
+      toggleIn('selected', id);
+      if (route === 'spot-detail') render();
+      else {
+        const on = state.selected.includes(id);
+        el.classList.toggle('on', on); el.textContent = on ? '✓' : '';
+        const d = $('#dock-count'); if (d) d.textContent = '已选 ' + state.selected.length + ' 个打卡点';
+      }
+    },
+    'remove-pick': (el) => { toggleIn('selected', el.dataset.id); render(); },
+    'clear-selected': () => { state.selected = []; saveState(); render(); },
+    'add-cat': (el) => {
+      const first = SPOTS.find(s => s.cat === el.dataset.v && !state.selected.includes(s.id)) || SPOTS.find(s => s.cat === el.dataset.v);
+      if (!state.selected.includes(first.id)) state.selected.push(first.id);
+      saveState(); render(); toast('已加入 ' + CATS[el.dataset.v].short + '热门点');
+    },
+    'camera': () => {
+      showModal('<div class="grabber"></div><div class="h3">拍照打卡</div><p>用 OMW 机位框拍一张，自动带水印</p>' +
+        '<div style="border-radius:16px;height:190px;background:linear-gradient(135deg,#F6D7EA,#E5DCFF);display:grid;place-items:center;position:relative">' +
+        '<div style="width:150px;height:130px;border:2px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>' +
+        '<button class="btn btn-primary" data-action="shutter" style="margin-top:14px">按下快门（模拟）</button>');
+    },
+    'shutter': () => { state.checkins++; saveState(); closeModal(); toast('打卡成功！已生成 OMW 水印照片（模拟）'); },
+    'mock-nav': (el) => {
+      const spot = SPOTS.find(s => s.id === (el && el.dataset.id)) || SPOTS[0];
+      const mins = { walk: 8, bike: 4, bus: 12, taxi: 6 }[state.transport] || 8;
+      const dist = { walk: '640 m', bike: '640 m', bus: '1.1 km', taxi: '640 m' }[state.transport] || '640 m';
+      const mode = { walk: '步行', bike: '骑行', bus: '公交', taxi: '打车' }[state.transport] || '步行';
+      showModal('<div class="grabber"></div>' +
+        '<div class="row-between" style="align-items:flex-start"><div><div class="h3" style="margin-bottom:3px">前往 · ' + esc(spot.name) + '</div><div class="tiny">' + I.pin.replace('<svg', '<svg style="width:11px;height:11px;vertical-align:-2px"') + ' ' + esc(spot.address) + '</div></div><span class="badge berry">' + mode + '</span></div>' +
+        navSvg(spot) +
+        '<div class="card flat tight" style="margin:0 0 12px"><div class="list-item" style="padding:8px 0"><span class="icon-tile">' + I.clock + '</span><div class="grow"><div class="h3" style="font-size:12px">' + mode + '约 ' + mins + ' 分钟 · ' + dist + '</div><div class="tiny">已为你规划少走回头路的路线</div></div></div>' +
+        '<div class="list-item" style="padding:8px 0"><span class="icon-tile">' + I.nav + '</span><div class="grow"><div class="h3" style="font-size:12px">途经 ' + esc(spot.area) + ' 主路</div><div class="tiny">终点：' + esc(spot.name) + '</div></div></div></div>' +
+        '<div class="tiny" style="margin-bottom:12px;line-height:1.6">当前为路线预览。接入 GPS 后，将自动定位你的实时位置、动态规划路线并语音导航。</div>' +
+        '<button class="btn btn-primary" data-action="nav-start">开始导航</button>', false);
+    },
+    'nav-start': () => { closeModal(); toast('导航已开启（预览模式）· 接入 GPS 后将实时导航'); },
+    'transport': (el) => { state.transport = el.dataset.v; saveState(); render(); },
+    'transport-result': (el) => { state.transport = el.dataset.v; saveState(); render(); toast('已切换出行方式（模拟重算）'); },
+    'plan-route': () => {
+      if (!state.selected.length) { toast('先勾选打卡点再规划'); return; }
+      go('route-result');
+    },
+    'open-route': (el) => { state.selected = el.dataset.ids.split(','); saveState(); go('route-result'); },
+    'export-route': () => {
+      const ids = state.selected.length ? state.selected : ['s1', 's3', 's5'];
+      exportRouteSvg(ids);
+    },
+    'export-my': (el) => exportRouteSvg(el.dataset.ids.split(',')),
+    'share-sheet': () => {
+      showModal('<div class="grabber"></div><div class="h3">一键分享</div><p>把行程/路线发给亲友，对方能看到实时位置与拼车码（模拟）</p>' +
+        [['微信好友', 'wechat'], ['小红书', 'xhs'], ['复制行程口令', 'copy'], ['保存水印路线图', 'save']].map(x =>
+          '<button class="btn btn-soft btn-sm" data-action="share-to" data-v="' + x[1] + '" style="width:100%;margin-bottom:8px">' + x[0] + '</button>').join(''));
+    },
+    'share-to': (el) => {
+      if (el.dataset.v === 'save') { exportRouteSvg(state.selected.length ? state.selected : ['s1', 's3', 's5']); }
+      else if (el.dataset.v === 'copy') toast('行程口令已复制（模拟）');
+      else toast('已分享到' + (el.dataset.v === 'wechat' ? '微信好友' : '小红书') + '（模拟）');
+      closeModal();
+    },
+    'ride-detail': () => go('carpool'),
+    'ride-tab': (el) => { state.rideTab = el.dataset.v; saveState(); render(); },
+    'toggle-need': (el) => { toggleIn('needs', el.dataset.v); render(); },
+    'publish-need': () => {
+      const em = ($('#ride-emergency') || {}).value || '';
+      if (em) { state.emergency = em; saveState(); }
+      showModal('<div class="grabber"></div><div class="h3">加入前，先完成安全认证</div>' +
+        '<p>为了让散场结伴更放心，需要完成实名认证、购票绑定与紧急联系人。搭子只能看到你的虚拟代理号码。</p>' + safetyStrip() +
+        '<div class="btn-row" style="margin-top:14px"><button class="btn btn-soft" data-action="close-mask">稍后再说</button><button class="btn btn-primary" data-action="go-verify">去认证</button></div>');
+    },
+    'auth-gate': () => { if (state.verified) go('candidates'); else ACTIONS['go-verify'](); },
+    'go-verify': () => { closeModal(); go('verify'); },
+    'upload-ticket': () => {
+      const b = $('#ticket-btn'), s = $('#ticket-status');
+      if (b) b.textContent = '✓ 票根已上传（模拟核验通过）';
+      if (s) { s.textContent = '已绑定：BLACKPINK 香港站 · 11 月 29 日 · 内场 A 区'; s.style.color = '#2D9B67'; }
+      toast('购票记录绑定成功（模拟）');
+    },
+    'finish-verify': () => {
+      const name = ($('#verify-name') || {}).value || '';
+      if (!name.trim()) { toast('请填写真实姓名'); return; }
+      state.verified = true;
+      state.safetyCard = { name: name, virtual: '170****6688', score: 96 };
+      saveState(); toast('安全行程卡已生成'); go('candidates');
+    },
+    'cand-filter': (el) => { state.candidateFilter = el.dataset.v; saveState(); render(); },
+    'apply': (el) => {
+      state.applied[el.dataset.id] = true; saveState(); render();
+      toast('申请已发送，等待对方同意（模拟）');
+      setTimeout(() => { toast('对方已同意，正在进入拼车详情'); go('carpool'); }, 1300);
+    },
+    'copy-code': () => toast('拼车码 OMW·8246 已复制（模拟）'),
+    'call-emergency': () => toast('正在通过虚拟号呼叫紧急联系人（模拟）'),
+    'quick-reply': (el) => { appendChat(el.dataset.v); },
+    'send-chat': () => {
+      const input = $('#chat-input'); if (!input || !input.value.trim()) { toast('输入消息再发送哦'); return; }
+      appendChat(input.value.trim());
+    },
+    'reset': () => {
+      showModal('<div class="grabber"></div><div class="h3">重置演示数据？</div><p>将清除偏好、认证、路线与聊天记录，回到登录页。</p>' +
+        '<div class="btn-row"><button class="btn btn-soft" data-action="close-mask">取消</button><button class="btn btn-primary" data-action="reset-confirm">确认重置</button></div>', true);
+    },
+    'reset-confirm': () => { resetState(); closeModal(); go('login'); render(); toast('演示数据已重置'); }
+  };
+
+  function toggleIn(key, val) {
+    const arr = state[key];
+    const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1); else arr.push(val);
+    saveState();
+  }
+
+  function filterSearch() {
+    const box = $('#search-results');
+    if (!box) return;
+    const shown = searchResults();
+    const meta = searchMeta();
+    box.innerHTML = shown.map(s => spotCard(s, false)).join('');
+    const head = $('#search-head'); if (head) head.textContent = meta.head;
+    const hint = $('#search-hint'); if (hint) hint.innerHTML = meta.hint;
+    const none = $('#no-result'); if (none) none.style.display = shown.length ? 'none' : '';
+  }
+
+  function appendChat(text) {
+    const now = new Date();
+    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    state.messages.push({ who: 'me', t: text, time: time });
+    saveState(); render();
+    setTimeout(() => {
+      state.messages.push({ who: 'them', t: '收到！我们 G 口见，注意安全～', time: time });
+      saveState(); if (route === 'chat') render();
+    }, 900);
+  }
+
+  function exportRouteSvg(ids) {
+    const pts = ids.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
+    if (!pts.length) { toast('暂无可导出的路线'); return; }
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + ' ' + (p.x + 30) + ' ' + (p.y + 90)).join(' ');
+    const markers = pts.map((p, i) => '<circle cx="' + (p.x + 30) + '" cy="' + (p.y + 90) + '" r="13" fill="#fff" stroke="#D461B6" stroke-width="3"/><text x="' + (p.x + 30) + '" y="' + (p.y + 95) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="#C2559B">' + (i + 1) + '</text>').join('');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="520" viewBox="0 0 400 420"><rect width="400" height="420" fill="#FFF6E5"/>' +
+      '<rect x="0" y="0" width="400" height="70" fill="#D461B6"/><text x="24" y="43" fill="#fff" font-size="24" font-weight="bold">OMW · On My Way</text>' +
+      '<text x="24" y="105" fill="#40304A" font-size="16" font-weight="bold">爱豆同款 Citywalk 路线图（模拟）</text>' +
+      '<rect x="30" y="120" width="340" height="240" rx="16" fill="#F3F1F8"/>' +
+      '<g stroke="#fff" stroke-width="9" fill="none"><path d="M30 175H370M30 250H370M30 320H370M90 120V360M180 120V360M270 120V360"/></g>' +
+      '<path d="' + path + '" fill="none" stroke="#C2559B" stroke-width="4" stroke-linecap="round"/>' + markers +
+      '<text x="24" y="390" fill="#8C8297" font-size="12">' + pts.map((s, i) => (i + 1) + '. ' + s.name).join('   ') + '</text>' +
+      '<text x="24" y="408" fill="#C2559B" font-size="12" font-weight="bold">OMW 水印 · 路线为模拟示意，非真实地图</text></svg>';
+    try {
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'OMW-同款路线图.svg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast('已导出带 OMW 水印的路线图');
+    } catch (e) { toast('当前环境不支持下载，已模拟导出'); }
+  }
+
+  /* ========== 事件绑定 ========== */
+  document.addEventListener('click', function (e) {
+    const mask = e.target.closest('.mask');
+    if (mask && e.target === mask) { closeModal(); return; }
+    if (e.target.closest('[data-stop]') && !e.target.closest('[data-action]')) return;
+
+    // 左上角品牌标：随时回到登录 + 偏好设置引导
+    if (e.target.closest('#brand')) {
+      state.replay = true;
+      if (!state.phone) state.phone = '13800008888';
+      saveState();
+      if (route === 'login') render(); else go('login');
+      toast('已回到登录与偏好设置引导');
+      return;
+    }
+
+    const modeBtn = e.target.closest('.mode-btn');
+    if (modeBtn) { setMode(modeBtn.dataset.mode); return; }
+
+    const tab = e.target.closest('[data-tab]');
+    if (tab) { go(tab.dataset.tab); return; }
+
+    const nav = e.target.closest('[data-go]');
+    if (nav) { go(nav.dataset.go); return; }
+
+    const act = e.target.closest('[data-action]');
+    if (act) {
+      if (act.dataset.action === 'close-mask' && !act.closest('.mask')) return;
+      if (act.classList.contains('mask') && e.target.closest('[data-stop]')) return;
+      const fn = ACTIONS[act.dataset.action];
+      if (fn) { e.stopPropagation(); fn(act); return; }
+    }
+
+    if (e.target.closest('#back-btn')) {
+      if (history.length > 1) history.back(); else go('home');
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.dataset.bind === 'phone') { state.phone = t.value; saveState(); const l = $('#login-submit'); if (l) l.textContent = t.value === '13800008888' ? '登录' : '注册并继续'; }
+    if (t.dataset.bind === 'searchTerm') { state.searchTerm = t.value; filterSearch(); }
+    if (t.dataset.bind === 'emergency') { state.emergency = t.value; saveState(); }
+  });
+
+  window.addEventListener('hashchange', render);
+
+  /* 状态栏时间 */
+  function tickTime() {
+    const d = new Date();
+    $('#sb-time').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  tickTime(); setInterval(tickTime, 30000);
+
+  /* 每次打开页面都从登录引导开始：不恢复上次的登录/模式/偏好状态 */
+  state = defaultState();
+  saveState();
+  location.replace('#/login');
+  render();
+})();
+
+</script>
+</body>
+</html>
